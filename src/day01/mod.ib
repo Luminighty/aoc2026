@@ -1,5 +1,5 @@
 const std = import "@stdlib"
-const input = import "./input"
+const input = import "./input.ib"
 
 pub const TITLE = "Day 1: Dusty Shed";
 

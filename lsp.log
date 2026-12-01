@@ -1,0 +1,285 @@
+[INFO] Strike the Earth!
+[INFO] Got Content-Length: 5280
+{"params":{"workDoneToken":"1","workspaceFolders":[{"name":"/home/luminight/projects/adventofcode/aoc2026/src","uri":"file:///home/luminight/projects/adventofcode/aoc2026/src"}],"trace":"off","rootUri":"file:///home/luminight/projects/adventofcode/aoc2026/src","capabilities":{"general":{"positionEncodings":["utf-8","utf-16","utf-32"]},"textDocument":{"documentLink":{"dynamicRegistration":false,"tooltipSupport":false},"semanticTokens":{"dynamicRegistration":false,"requests":{"full":{"delta":true},"range":true},"augmentsSyntaxTokens":true,"serverCancelSupport":false,"multilineTokenSupport":true,"overlappingTokenSupport":true,"formats":["relative"],"tokenModifiers":["declaration","definition","readonly","static","deprecated","abstract","async","modification","documentation","defaultLibrary"],"tokenTypes":["namespace","type","class","enum","interface","struct","typeParameter","parameter","variable","property","enumMember","event","function","method","macro","keyword","modifier","comment","string","number","regexp","operator","decorator"]},"hover":{"dynamicRegistration":true,"contentFormat":["markdown","plaintext"]},"synchronization":{"dynamicRegistration":false,"willSaveWaitUntil":true,"didSave":true,"willSave":true},"declaration":{"linkSupport":true},"onTypeFormatting":{"dynamicRegistration":false},"linkedEditingRange":{"dynamicRegistration":false},"selectionRange":{"dynamicRegistration":false},"colorProvider":{"dynamicRegistration":true},"callHierarchy":{"dynamicRegistration":false},"publishDiagnostics":{"dataSupport":true,"tagSupport":{"valueSet":[1,2]},"relatedInformation":true},"definition":{"dynamicRegistration":true,"linkSupport":true},"inlineCompletion":{"dynamicRegistration":false},"documentSymbol":{"symbolKind":{"valueSet":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]},"dynamicRegistration":false,"tagSupport":{"valueSet":[1]},"hierarchicalDocumentSymbolSupport":true},"rename":{"honorsChangeAnnotations":true,"dynamicRegistration":true,"prepareSupport":true},"typeDefinition":{"linkSupport":true},"documentHighlight":{"dynamicRegistration":false},"signatureHelp":{"dynamicRegistration":false,"signatureInformation":{"parameterInformation":{"labelOffsetSupport":true},"noActiveParameterSupport":true,"activeParameterSupport":true,"documentationFormat":["markdown","plaintext"]}},"diagnostic":{"dynamicRegistration":true,"relatedInformation":true,"dataSupport":true,"tagSupport":{"valueSet":[1,2]},"relatedDocumentSupport":true},"rangeFormatting":{"dynamicRegistration":true,"rangesSupport":true},"formatting":{"dynamicRegistration":true},"foldingRange":{"foldingRange":{"collapsedText":true},"lineFoldingOnly":true,"dynamicRegistration":false,"foldingRangeKind":{"valueSet":["comment","imports","region"]}},"codeLens":{"dynamicRegistration":false,"resolveSupport":{"properties":["command"]}},"references":{"dynamicRegistration":false},"implementation":{"linkSupport":true},"completion":{"completionItem":{"preselectSupport":false,"commitCharactersSupport":false,"snippetSupport":true,"labelDetailsSupport":true,"insertReplaceSupport":true,"insertTextModeSupport":{"valueSet":[1]},"documentationFormat":["markdown","plaintext"],"tagSupport":{"valueSet":[1]},"resolveSupport":{"properties":["documentation","detail","additionalTextEdits","command","data"]},"deprecatedSupport":true},"completionList":{"itemDefaults":["commitCharacters","editRange","insertTextFormat","insertTextMode","data"]},"dynamicRegistration":false,"contextSupport":true,"insertTextMode":1,"completionItemKind":{"valueSet":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}},"codeAction":{"honorsChangeAnnotations":true,"isPreferredSupport":true,"disabledSupport":true,"dynamicRegistration":true,"dataSupport":true,"resolveSupport":{"properties":["edit","command"]},"codeActionLiteralSupport":{"codeActionKind":{"valueSet":["","quickfix","refactor","refactor.extract","refactor.inline","refactor.rewrite","source","source.organizeImports"]}}},"inlayHint":{"dynamicRegistration":true,"resolveSupport":{"properties":["textEdits","tooltip","command","label.location","label.tooltip","label.command"]}}},"window":{"showMessage":{"messageActionItem":{"additionalPropertiesSupport":true}},"showDocument":{"support":true},"workDoneProgress":true},"workspace":{"codeLens":{"refreshSupport":true},"semanticTokens":{"refreshSupport":true},"applyEdit":true,"workspaceFolders":true,"configuration":true,"didChangeWatchedFiles":{"dynamicRegistration":false,"relativePatternSupport":true},"workspaceEdit":{"resourceOperations":["rename","create","delete"],"normalizesLineEndings":true,"changeAnnotationSupport":{"groupsOnLabel":true}},"didChangeConfiguration":{"dynamicRegistration":false},"fileOperations":{"didDelete":false,"willRename":false,"dynamicRegistration":false,"willCreate":false,"didCreate":false,"didRename":false,"willDelete":false},"inlayHint":{"refreshSupport":true},"symbol":{"dynamicRegistration":false,"symbolKind":{"valueSet":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]}},"diagnostics":{"refreshSupport":true}}},"clientInfo":{"version":"0.12.6+v0.12.6","name":"Neovim"},"rootPath":"/home/luminight/projects/adventofcode/aoc2026/src","processId":6803},"jsonrpc":"2.0","id":1,"method":"initialize"}
+
+[INFO] Read request method: "initialize"
+[INFO] Handling method "initialize"
+[LOG] Sending Response: 
+Content-Length: 125
+
+{"id":1,"result":{"capabilities":{"textDocumentSync":1,"hoverProvider":true},"serverInfo":{"name":"ib-lsp","version":"0.1"}}}
+
+[INFO] Got Content-Length: 52
+{"params":{},"jsonrpc":"2.0","method":"initialized"}
+
+[INFO] Read request method: "initialized"
+[INFO] Handling method "initialized"
+[INFO] Got Content-Length: 429
+{"params":{"textDocument":{"version":0,"languageId":"iblang","text":"const std = import \"@stdlib\"\nconst input = import \"./input\"\n\npub const TITLE = \"Day 1: Dusty Shed\";\n\npub fn solve_a() {\n\tlet inp = input::parse_input();\n}\n\npub fn solve_b() {\n\tlet inp = input::parse_input();\n}\n","uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"}},"jsonrpc":"2.0","method":"textDocument/didOpen"}
+
+[INFO] Read request method: "textDocument/didOpen"
+[INFO] Handling method "textDocument/didOpen"
+[DEBUG] on_document_open
+[DEBUG] opened file: file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib (69) len: 211!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 150
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 155
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
+[INFO] Got Content-Length: 431
+{"params":{"textDocument":{"version":3,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst input = import \"./input.\"\n\npub const TITLE = \"Day 1: Dusty Shed\";\n\npub fn solve_a() {\n\tlet inp = input::parse_input();\n}\n\npub fn solve_b() {\n\tlet inp = input::parse_input();\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib (69) len: 212!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 150
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 432
+{"params":{"textDocument":{"version":4,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst input = import \"./input.i\"\n\npub const TITLE = \"Day 1: Dusty Shed\";\n\npub fn solve_a() {\n\tlet inp = input::parse_input();\n}\n\npub fn solve_b() {\n\tlet inp = input::parse_input();\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib (69) len: 213!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 150
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 433
+{"params":{"textDocument":{"version":5,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst input = import \"./input.ib\"\n\npub const TITLE = \"Day 1: Dusty Shed\";\n\npub fn solve_a() {\n\tlet inp = input::parse_input();\n}\n\npub fn solve_b() {\n\tlet inp = input::parse_input();\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib (69) len: 214!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 150
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 155
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/mod.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
+[INFO] Got Content-Length: 561
+{"params":{"textDocument":{"version":0,"languageId":"iblang","text":"const std = import \"@stdlib\"\nconst mod = import \"./mod\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n","uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"}},"jsonrpc":"2.0","method":"textDocument/didOpen"}
+
+[INFO] Read request method: "textDocument/didOpen"
+[INFO] Handling method "textDocument/didOpen"
+[DEBUG] on_document_open
+[DEBUG] opened file: file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 330!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 563
+{"params":{"textDocument":{"version":3,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst mod = import \"./mod.\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 331!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 565
+{"params":{"textDocument":{"version":5,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 333!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 157
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
+[INFO] Got Content-Length: 597
+{"params":{"textDocument":{"version":7,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst std = import \"@stdlib\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 362!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 594
+{"params":{"textDocument":{"version":8,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst  = import \"@stdlib\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 359!
+[DEBUG] publish_diagnostics
+[DEBUG] send_error "file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib" 29->34
+[DEBUG]     1:0 -> 1:5
+[LOG] Sending Response: 
+Content-Length: 285
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":5}},"severity":1,"message":"Parser Error: GlobalNameExpected"}]}}
+
+[INFO] Got Content-Length: 595
+{"params":{"textDocument":{"version":9,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst f = import \"@stdlib\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 360!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 597
+{"params":{"textDocument":{"version":10,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst fs = import \"@stdlib\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 361!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 591
+{"params":{"textDocument":{"version":11,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst fs = import \"@\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 355!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 592
+{"params":{"textDocument":{"version":12,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst fs = import \"@f\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 356!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 593
+{"params":{"textDocument":{"version":13,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst fs = import \"@fs\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(&filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 357!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 157
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
+[INFO] Got Content-Length: 592
+{"params":{"textDocument":{"version":15,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\nconst fs = import \"@fs\"\nconst mod = import \"./mod.ib\"\n\nconst filename = \"./inputs/day01.txt\";\n// const filename = \"./inputs/day01_ex.txt\";\n\nstruct Input {\n}\n\npub fn parse_input(): Input {\n\tlet file = fs::read_file(filename);\n\tstd::assert(file.success, \"Failed to open file\\n\");\n\n\tstd::free(file.content);\n\treturn Input { };\n}\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib (71) len: 356!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 152
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 157
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/day01/input.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
+[INFO] Got Content-Length: 1706
+{"params":{"textDocument":{"version":0,"languageId":"iblang","text":"const std = import \"@stdlib\"\n\nconst day01 = import \"./day01/mod.ib\"\n// const day02 = import \"./day02/mod.ib\"\n// const day03 = import \"./day03/mod.ib\"\n// const day04 = import \"./day04/mod.ib\"\n// const day05 = import \"./day05/mod.ib\"\n// const day06 = import \"./day06/mod.ib\"\n// const day07 = import \"./day07/mod.ib\"\n// const day08 = import \"./day08/mod.ib\"\n// const day09 = import \"./day09/mod.ib\"\n// const day10 = import \"./day10/mod.ib\"\n// const day11 = import \"./day11/mod.ib\"\n// const day12 = import \"./day12/mod.ib\"\n\nfn main(): int {\n\ttitle(&day01::TITLE); day01::solve_a(); day01::solve_b();\n\t// title(&day02::TITLE); day02::solve_a(); day02::solve_b();\n\t// title(&day03::TITLE); day03::solve_a(); day03::solve_b();\n\t// title(&day04::TITLE); day04::solve_a(); day04::solve_b();\n\t// title(&day05::TITLE); day05::solve_a(); day05::solve_b();\n\t// title(&day06::TITLE); day06::solve_a(); day06::solve_b();\n\t// title(&day07::TITLE); day07::solve_a(); day07::solve_b();\n\t// title(&day08::TITLE); day08::solve_a(); day08::solve_b();\n\t// title(&day09::TITLE); day09::solve_a(); day09::solve_b();\n\t// title(&day10::TITLE); day10::solve_a(); day10::solve_b();\n\t// title(&day11::TITLE); day11::solve_a(); day11::solve_b();\n\t// title(&day12::TITLE); day12::solve_a(); day12::solve_b();\n\treturn 0;\n}\n\n\nlet day_count = 0;\nfn title(t: str) {\n\tif day_count > 0 { std::printf(\"\\n\"); }\n\tday_count += 1;\n\tstd::printf(\"--- %s ---\\n\", t);\n}\n\n","uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib"}},"jsonrpc":"2.0","method":"textDocument/didOpen"}
+
+[INFO] Read request method: "textDocument/didOpen"
+[INFO] Handling method "textDocument/didOpen"
+[DEBUG] on_document_open
+[DEBUG] opened file: file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib (64) len: 1426!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 145
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 1706
+{"params":{"textDocument":{"version":3,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\n\nconst day01 = import \"./day01/mod.ib\"\n// const day02 = import \"./day02/mod.ib\"\n// const day03 = import \"./day03/mod.ib\"\n// const day04 = import \"./day04/mod.ib\"\n// const day05 = import \"./day05/mod.ib\"\n// const day06 = import \"./day06/mod.ib\"\n// const day07 = import \"./day07/mod.ib\"\n// const day08 = import \"./day08/mod.ib\"\n// const day09 = import \"./day09/mod.ib\"\n// const day10 = import \"./day10/mod.ib\"\n// const day11 = import \"./day11/mod.ib\"\n// const day12 = import \"./day12/mod.ib\"\n\nfn main(): int {\n\ttitle(day01::TITLE); day01::solve_a(); day01::solve_b();\n\t// title(&day02::TITLE); day02::solve_a(); day02::solve_b();\n\t// title(&day03::TITLE); day03::solve_a(); day03::solve_b();\n\t// title(&day04::TITLE); day04::solve_a(); day04::solve_b();\n\t// title(&day05::TITLE); day05::solve_a(); day05::solve_b();\n\t// title(&day06::TITLE); day06::solve_a(); day06::solve_b();\n\t// title(&day07::TITLE); day07::solve_a(); day07::solve_b();\n\t// title(&day08::TITLE); day08::solve_a(); day08::solve_b();\n\t// title(&day09::TITLE); day09::solve_a(); day09::solve_b();\n\t// title(&day10::TITLE); day10::solve_a(); day10::solve_b();\n\t// title(&day11::TITLE); day11::solve_a(); day11::solve_b();\n\t// title(&day12::TITLE); day12::solve_a(); day12::solve_b();\n\treturn 0;\n}\n\n\nlet day_count = 0;\nfn title(t: str) {\n\tif day_count > 0 { std::printf(\"\\n\"); }\n\tday_count += 1;\n\tstd::printf(\"--- %s ---\\n\", t);\n}\n\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib (64) len: 1425!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 145
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 1695
+{"params":{"textDocument":{"version":4,"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib"},"contentChanges":[{"text":"const std = import \"@stdlib\"\n\nconst day01 = import \"./day01/mod.ib\"\n// const day02 = import \"./day02/mod.ib\"\n// const day03 = import \"./day03/mod.ib\"\n// const day04 = import \"./day04/mod.ib\"\n// const day05 = import \"./day05/mod.ib\"\n// const day06 = import \"./day06/mod.ib\"\n// const day07 = import \"./day07/mod.ib\"\n// const day08 = import \"./day08/mod.ib\"\n// const day09 = import \"./day09/mod.ib\"\n// const day10 = import \"./day10/mod.ib\"\n// const day11 = import \"./day11/mod.ib\"\n// const day12 = import \"./day12/mod.ib\"\n\nfn main(): int {\n\ttitle(day01::TITLE); day01::solve_a(); day01::solve_b();\n\t// title(day02::TITLE); day02::solve_a(); day02::solve_b();\n\t// title(day03::TITLE); day03::solve_a(); day03::solve_b();\n\t// title(day04::TITLE); day04::solve_a(); day04::solve_b();\n\t// title(day05::TITLE); day05::solve_a(); day05::solve_b();\n\t// title(day06::TITLE); day06::solve_a(); day06::solve_b();\n\t// title(day07::TITLE); day07::solve_a(); day07::solve_b();\n\t// title(day08::TITLE); day08::solve_a(); day08::solve_b();\n\t// title(day09::TITLE); day09::solve_a(); day09::solve_b();\n\t// title(day10::TITLE); day10::solve_a(); day10::solve_b();\n\t// title(day11::TITLE); day11::solve_a(); day11::solve_b();\n\t// title(day12::TITLE); day12::solve_a(); day12::solve_b();\n\treturn 0;\n}\n\n\nlet day_count = 0;\nfn title(t: str) {\n\tif day_count > 0 { std::printf(\"\\n\"); }\n\tday_count += 1;\n\tstd::printf(\"--- %s ---\\n\", t);\n}\n\n"}]},"jsonrpc":"2.0","method":"textDocument/didChange"}
+
+[INFO] Read request method: "textDocument/didChange"
+[INFO] Handling method "textDocument/didChange"
+[DEBUG] on_document_change
+[INFO] found file file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib (64) len: 1414!
+[DEBUG] publish_diagnostics
+[LOG] Sending Response: 
+Content-Length: 145
+
+{"method":"textDocument/publishDiagnostics","params":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib","diagnostics":[]}}
+
+[INFO] Got Content-Length: 150
+{"params":{"textDocument":{"uri":"file:///home/luminight/projects/adventofcode/aoc2026/src/main.ib"}},"jsonrpc":"2.0","method":"textDocument/didSave"}
+
+[INFO] Read request method: "textDocument/didSave"
+[INFO] Handling method "textDocument/didSave"
