@@ -1,12 +1,92 @@
 const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
 const input = import "./input.ib"
 
 pub const TITLE = "Day 1: Dusty Shed";
 
+
+struct Pair {
+	id: int,
+	count: int,
+}
+
 pub fn solve_a() {
 	let inp = input::parse_input();
+	// input::debug(inp);
+	let pairs = into_pairs(&inp.numbers);
+	sort(&pairs, compare);
+
+	print_result(&pairs);
+
+	vec::free(&pairs);
+	input::free(&inp);
 }
+
 
 pub fn solve_b() {
 	let inp = input::parse_input();
+	// input::debug(inp);
+	let pairs = into_pairs(&inp.numbers);
+	sort(&pairs, compare_rev);
+
+	print_result(&pairs);
+
+	vec::free(&pairs);
+	input::free(&inp);
 }
+
+
+fn compare(lhs: *Pair, rhs: *Pair): bool { return lhs.count < rhs.count; }
+fn compare_rev(lhs: *Pair, rhs: *Pair): bool { return lhs.count > rhs.count; }
+
+fn sort(pairs: *vec::Vec, compare: fn(*Pair, *Pair): bool) {
+	let swapped = true;
+	while swapped {
+		swapped = false;
+		for let i = 0; i < pairs.count - 1; i+=1 {
+			let lhs: *Pair = vec::get(pairs, i);
+			let rhs: *Pair = vec::get(pairs, i + 1);
+			if compare(lhs, rhs) {
+				let temp: Pair = *lhs;
+				*lhs = *rhs;
+				*rhs = temp;
+				swapped = true;
+			}
+		}
+	}
+}
+
+
+fn hash(num: *int): int { return *num; }
+fn eq(lhs: *int, rhs: *int): bool { return *lhs == *rhs; }
+fn into_pairs(numbers: *vec::Vec): vec::Vec {
+	let counts = map::new(sizeof(int), sizeof(int), hash, eq);
+	for let i = 0; i < numbers.count; i+=1 {
+		let value: *int = vec::get(numbers, i);
+		let count: *int = map::find_or_insert(&counts, value);
+		*count += 1;
+	}
+	let pairs = vec::new(sizeof(Pair), 128);
+	for let iter = map::iter(&counts); map::has_next(&iter); map::next(&iter) {
+		let value: *int = iter.value;
+		let key: *int = iter.key;
+
+		let pair: *Pair = vec::push(&pairs);
+		pair.id = *key;
+		pair.count = *value;
+	}
+	map::free(&counts);
+	return pairs;
+}
+
+
+fn print_result(pairs: *vec::Vec) {
+	let first:  *Pair = vec::get(pairs, 0);
+	let second: *Pair = vec::get(pairs, 1);
+	let third:  *Pair = vec::get(pairs, 2);
+	let result = first.id * second.id * third.id;
+	std::printf("ids: %d(c: %d) %d(c: %d) %d(c: %d)\n", first.id, first.count, second.id, second.count, third.id, third.count);
+	std::printf("result: %d\n", result);
+}
+

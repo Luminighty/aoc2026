@@ -1,17 +1,39 @@
 const std = import "@stdlib"
 const fs = import "@fs"
-const mod = import "./mod.ib"
+const vec = import "@vec"
+const sv = import "@stringview"
 
 const filename = "./inputs/day01.txt";
 // const filename = "./inputs/day01_ex.txt";
 
 struct Input {
+	numbers: vec::Vec,
 }
 
 pub fn parse_input(): Input {
 	let file = fs::read_file(filename);
 	std::assert(file.success, "Failed to open file\n");
-
-	std::free(file.content);
-	return Input { };
+	let sv = sv::new(file.content, file.length);
+	let numbers = vec::new(sizeof(int), 2026);
+	loop {
+		let line = sv::split(&sv, '\n');
+		if line.length == 0 { break; }
+		let num: *int = vec::push(&numbers);
+		std::sscanf(line.string, "%d", num);
+	}
+	fs::free(&file);
+	return Input { numbers };
 }
+
+
+pub fn free(input: *Input) {
+	vec::free(&input.numbers);
+}
+
+pub fn debug(input: Input) {
+	for let i = 0; i < input.numbers.count; i+=1 {
+		let num: *int = vec::get(&input.numbers, i);
+		std::printf("input[%d] = %d\n", i, *num);
+	}
+}
+

@@ -70,6 +70,7 @@ pub fn drop_right(sv: StringView, right: int): StringView {
 	};
 }
 
+// Returns a stringview until the needle, and modifies the passed in sv to point to after the needle
 pub fn split(sv: *StringView, c: char): StringView {
 	let result = *sv;
 	let idx = find(*sv, c);

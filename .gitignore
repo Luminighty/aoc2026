@@ -2,4 +2,5 @@ build
 bin
 ln_stdlib.ib
 
+lsp.log
 inputs
