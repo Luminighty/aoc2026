@@ -1,0 +1,224 @@
+const std = import "@stdlib"
+const sb = import "@stringbuilder"
+const sv = import "@stringview"
+const socket = import "@socket"
+
+pub struct Request {
+	method: str,
+	path: str,
+	host: str,
+	port: str,
+	protocol: str,
+	headers: Header[32],
+	header_count: u32,
+	cookies: Cookie[32],
+	cookie_count: u32,
+}
+
+
+pub fn GET(host: str, path: str): Request {
+	let request = Request {};
+	request.method = "GET";
+	request.protocol = "HTTP/1.0";
+	request.host = host;
+	request.path = path;
+	request.port = "80";
+	header(&request, "Connection", "close");
+	return request;
+}
+
+pub fn header(request: *Request, key: str, value: str) {
+	std::assert(request.header_count < 32, "Header exceeded limit");
+	request.headers[request.header_count] = Header {
+		key, value
+	};
+	request.header_count += 1;
+}
+
+pub fn cookie(request: *Request, key: str, value: str) {
+	std::assert(request.cookie_count < 32, "Header exceeded limit");
+	request.cookies[request.cookie_count] = Cookie {
+		key, value
+	};
+	request.cookie_count += 1;
+}
+
+
+pub struct Response {
+	success: bool,
+	protocol: str,
+	status: u16,
+	status_message: str,
+	headers: Header[128],
+	header_count: u32,
+	body: str,
+}
+
+pub fn send(request: *Request): Response {
+	let response = Response{};
+	let sb = build_request_buffer(request);
+	let size = sb.length;
+	let buffer = sb::merge(&sb);
+	std::printf("REQUEST:\n%s", buffer);
+	let s = socket::tcp_client(request.host, request.port);
+	if s == -1 {
+		std::perror("socket err");
+		sb::free(&sb);
+		return response;
+	}
+	socket::write(s, buffer, size);
+	read_response(s, &response);
+        socket::close(s);
+	sb::free(&sb);
+	return response;
+}
+
+
+fn read_response(s: i32, response: *Response) {
+	let head_sb = sb::new();
+	let buffer_size = sizeof(char) * 128;
+	let buffer: str = std::malloc(buffer_size);
+	let read_new_line = false;
+	let reading_headers = true;
+	let buffer_header_offset = 0;
+	let buffer_content_size = 0;
+	while reading_headers {
+		let read = socket::read(s, buffer, buffer_size);
+		if read <= 0 {
+			sb::free(&head_sb);
+			return;
+		}
+		for let i = 0; i < read; i+=1 {
+			if buffer[i] == '\r' { continue; }
+			if buffer[i] == '\n' && read_new_line {
+				reading_headers = false;
+				buffer_header_offset = i + 1;
+				buffer_content_size = read;
+				break;
+			}
+			sb::append_char(&head_sb, buffer[i]);
+			if buffer[i] == '\n' {
+				read_new_line = true;
+			} else {
+				read_new_line = false;
+			}
+		}
+	}
+	let header_len = head_sb.length;
+	let header_str = sb::build(&head_sb);
+	sb::free(&head_sb);
+	parse_response_headers(response, header_str, header_len);
+
+	// TODO:
+	let content_length = find_header(response, "content-length");
+
+	let body_sb = sb::new();
+	sb::append(&body_sb, &buffer[buffer_header_offset]);
+	loop {
+		let read = socket::read(s, buffer, buffer_size);
+		std::fflush(std::stdout);
+		if read == 0 { break; }
+		if read < 0 { return; }
+		sb::append(&body_sb, buffer);
+	}
+	response.body = sb::build(&body_sb);
+	sb::free(&body_sb);
+	response.success = true;
+}
+
+extern atoi(string: str): i32
+extern tolower(c: i32): i32
+
+fn find_header(response: *Response, expected: str): str {
+	for let i = 0; i < response.header_count; i+=1 {
+		let offset = 0;
+		while tolower(response.headers[i].key[offset]) == tolower(expected[offset]) {
+			if expected[offset] == '\0' { return response.headers[i].value; }
+			offset += 1;
+		}
+	}
+	return null;
+}
+
+fn parse_response_headers(response: *Response, header_str: str, length: int): bool {
+	let header = sv::new(header_str, length);
+
+	let status_line = sv::split(&header, '\n');
+	let protocol = sv::split(&status_line, ' ');
+	protocol.string[protocol.length] = '\0';
+	response.protocol = protocol.string;
+	let status_code = sv::split(&status_line, ' ');
+	response.status = atoi(status_code.string);
+	let status_message = sv::trim(status_line);
+	status_message.string[status_message.length] = '\0';
+	response.status_message = status_message.string;
+	loop {
+		let header_entry = sv::split(&header, '\n');
+		if header_entry.length == 0 {
+			break;
+		}
+		let key = sv::split(&header_entry, ':');
+		let value = sv::trim(header_entry);
+		key.string[key.length] = '\0';
+		value.string[value.length] = '\0';
+		// if match_header_key(key.string, "Content-Length") {
+		// 	// TODO: Handle errors
+		// 	response.content_length = atoi(value.string);
+		// 	continue;
+		// }
+
+		let idx = response.header_count;
+		response.headers[idx].key = key.string;
+		response.headers[idx].value = value.string;
+		response.header_count += 1;
+	}
+	return true;
+}
+
+
+fn build_request_buffer(request: *Request): sb::StringBuilder {
+	let sb = sb::new();
+	sb::append(&sb, request.method);
+	sb::append_char(&sb, ' ');
+	sb::append(&sb, request.path);
+	sb::append_char(&sb, ' ');
+	sb::append(&sb, request.protocol);
+	sb::append(&sb, "\r\n");
+
+	sb::append(&sb, "Host: ");
+	sb::append(&sb, request.host);
+	sb::append(&sb, "\r\n");
+
+	for let i = 0; i < request.header_count; i+=1 {
+		sb::append(&sb, request.headers[i].key);
+		sb::append(&sb, ": ");
+		sb::append(&sb, request.headers[i].value);
+		sb::append(&sb, "\r\n");
+	}
+	if request.cookie_count > 0 {
+		sb::append(&sb, "Cookie: ");
+		for let i = 0; i < request.cookie_count; i+=1 {
+			if i > 0 {
+				sb::append(&sb, "; ");
+			}
+			sb::append(&sb, request.cookies[i].key);
+			sb::append_char(&sb, '=');
+			sb::append(&sb, request.cookies[i].value);
+		}
+		sb::append(&sb, "\r\n");
+	}
+	sb::append(&sb, "\r\n");
+	sb::merge(&sb);
+	return sb;
+}
+
+struct Header {
+	key: str,
+	value: str,
+}
+
+struct Cookie {
+	key: str,
+	value: str,
+}
+

@@ -1,0 +1,16 @@
+const std = import "@stdlib"
+const mod = import "./mod"
+
+const filename = "./inputs/day01.txt";
+// const filename = "./inputs/day01_ex.txt";
+
+struct Input {
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(&filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	std::free(file.content);
+	return Input { };
+}

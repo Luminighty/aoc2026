@@ -1,0 +1,95 @@
+const std = import "@stdlib"
+
+enum AF {
+	INET = 2,
+}
+
+enum Type {
+	STREAM = 1,
+	DGRAM = 2,
+}
+pub fn tcp_client(address: str, port: str): i32 {
+	let hints = AddrInfo {};
+	hints.ai_family = AF::INET;
+	hints.ai_socktype = Type::STREAM;
+	let result: *AddrInfo = null;
+
+	if getaddrinfo(address, port, &hints, &result) != 0 {
+		std::perror("getaddrinfo");
+		return -1;
+	}
+
+	let current = result;
+	let socket_fd = -1;
+
+	while current != null {
+		let s = socket(
+			current.ai_family,
+			current.ai_socktype,
+			current.ai_protocol
+		);
+
+		if s >= 0 {
+			if connect(s, current.ai_addr, current.ai_addrlen) == 0 {
+				socket_fd = s;
+				break;
+			}
+			close(s);
+		}
+
+		current = current.ai_next;
+	}
+
+	freeaddrinfo(result);
+	return socket_fd;
+}
+
+
+pub extern close(fd: i32): i32
+pub extern write(filedesc: int, content: *char, size: u64): i64
+pub extern read(file_desc: int, buffer: *char, size: u64): i64
+extern socket(domain: i32, type: i32, protocol: i32): i32
+extern connect(socket: int, address: *any, size: u32): i32
+
+
+struct InAddress {
+	s_addr: u32,
+}
+
+struct SockAddressIn {
+	sin_family: u16,
+	sin_port: u16,
+	sin_addr: InAddress,
+	sin_zero: u8[8],
+}
+
+struct SockAddress {
+	sa_family: u16,
+	data: u8[14],
+}
+
+
+extern inet_addr(address: str): u32
+extern htons(hostshort: u16): u16
+
+struct AddrInfo {
+	ai_flags: i32,
+	ai_family: i32,
+	ai_socktype: i32,
+	ai_protocol: i32,
+	ai_addrlen: u32,
+	ai_addr: *SockAddress,
+	ai_canonname: *char,
+	ai_next: *AddrInfo,
+}
+
+extern getaddrinfo(
+	node: *char,
+	service: *char,
+	hints: *any,
+	result: *any,
+): i32
+
+extern freeaddrinfo(info: *any)
+
+// Returns Socket

@@ -1,0 +1,12 @@
+const std = import "@stdlib"
+const input = import "./input"
+
+pub const TITLE = "Day 1: Dusty Shed";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+}
