@@ -1,0 +1,27 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+
+const filename = "./inputs/day02.txt";
+// const filename = "./inputs/day02_ex.txt";
+
+struct Input {
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	fs::free(&file);
+	return Input { numbers };
+}
+
+
+pub fn free(input: *Input) {
+	vec::free(&input.numbers);
+}
+
+pub fn debug(input: Input) {
+}
+

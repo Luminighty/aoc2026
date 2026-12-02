@@ -1,0 +1,20 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+
+pub const TITLE = "";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+
+	input::free(&inp);
+}
+
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+
+	input::free(&inp);
+}
+

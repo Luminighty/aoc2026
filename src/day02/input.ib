@@ -1,0 +1,64 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+import "./mod.ib"
+
+const filename = "./inputs/day02.txt";
+// const filename = "./inputs/day02_ex.txt";
+
+struct Input {
+	program: vec::Vec,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let program = vec::new(sizeof(Waypoint), 256);
+	for let i = 0; i < file.length - 1; i+=1 {
+		let waypoint: *Waypoint = vec::push(&program);
+		*waypoint = parse_waypoint(file.content[i]);
+	}
+
+	fs::free(&file);
+	return Input { program };
+}
+
+
+fn parse_waypoint(c: char): Waypoint {
+	match c {
+		'r' => return Waypoint::Red;
+		'o' => return Waypoint::Orange;
+		'y' => return Waypoint::Yellow;
+		'g' => return Waypoint::Green;
+		'b' => return Waypoint::Blue;
+		'v' => return Waypoint::Violet;
+		_ => {
+			std::printf("Unknown waypoint %d '%c'\n", c, c);
+			std::abort();
+		}
+	}
+}
+
+pub fn free(input: *Input) {
+	vec::free(&input.program);
+}
+
+pub fn debug(input: Input) {
+	std::printf("Program(%d): ", input.program.count);
+	for let i = 0; i < input.program.count; i+=1 {
+		let waypoint: *Waypoint = vec::get(&input.program, i);
+		match *waypoint {
+			Waypoint::None    => std::putchar('0');
+			Waypoint::Red    => std::putchar('r');
+			Waypoint::Orange => std::putchar('o');
+			Waypoint::Yellow => std::putchar('y');
+			Waypoint::Green  => std::putchar('g');
+			Waypoint::Blue   => std::putchar('b');
+			Waypoint::Violet => std::putchar('v');
+		}
+	}
+	std::putchar('\n');
+}
+

@@ -1,0 +1,78 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+
+pub const TITLE = "Day 2: Fulminating Farmland";
+
+pub enum Waypoint {
+	None = 0,
+	Red = 1,
+	Orange = 2,
+	Yellow = 3,
+	Green = 4,
+	Blue = 5,
+	Violet = 6
+}
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+	let sum = 0;
+	let curr = Waypoint::Red;
+	for let i = 0; i < inp.program.count; i+=1 {
+		let target: *Waypoint = vec::get(&inp.program, i);
+		sum += distance(curr, *target);
+		curr = *target;
+	}
+	std::printf("Total Distance: %d\n", sum);
+	input::free(&inp);
+}
+
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	let remaining = [
+		0, 0, 0, 0, 0, 0, 0 
+	];
+	for let i = 0; i < inp.program.count; i+=1 {
+		let target: *Waypoint = vec::get(&inp.program, i);
+		let i: int = *target; 
+		remaining[i] += 1;
+	}
+	let sum = 0;
+	let curr = Waypoint::Red;
+	// Invalid flow when using loop?
+	while curr != Waypoint::None {
+		let next = find_best(curr, remaining);
+		if next != Waypoint::None { 
+			let i: int = next;
+			remaining[i] -= 1;
+			sum += distance(curr, next);
+		}
+		curr = next;
+	}
+	std::printf("Max Distance: %d\n", sum);
+
+	input::free(&inp);
+}
+
+
+fn find_best(from: Waypoint, remaining: *int): Waypoint {
+	for let i = 6; i > 0; i-=1 {
+		let new = from as int + i;
+		if new > 6 { new -= 6; }
+		if remaining[new] > 0 { return new as Waypoint; }
+	}
+	return Waypoint::None;
+}
+
+fn distance(from: Waypoint, to: Waypoint): int {
+	let from_val: int = from;
+	let to_val: int = to;
+	if from_val < to_val {
+		return to_val - from_val;
+	}
+	let size_val: int = Waypoint::Violet;
+	return size_val - from_val + to_val;
+}
