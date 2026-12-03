@@ -1,0 +1,91 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+
+pub const TITLE = "Day 3: Foggy Forest";
+
+pub enum Tile {
+	Ground,
+	Tree,
+}
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	input::debug(inp);
+
+	let sum = 0;
+	for let y = 0; y < inp.height; y+=1 {
+	for let x = 0; x < inp.width; x+=1 {
+		sum += count_artificial(&inp.tiles, inp.width, inp.height, x, y);
+	}}
+
+	std::printf("Squares: %d\n", sum);
+
+
+	input::free(&inp);
+}
+
+fn get(tiles: *vec::Vec, width: u32, x: int, y: int): Tile {
+	return *(vec::get(tiles, x + width * y) as *Tile);
+}
+
+fn count_artificial(tiles: *vec::Vec, width: u32, height: u32, from_x: int, from_y: int): int {
+	if get(tiles, width, from_x, from_y) != Tile::Tree { return 0; }
+
+	let c = 0;
+	let i = 1;
+	while from_x + i < width && from_y + i < height {
+		let artificial =
+			get(tiles, width, from_x + i, from_y + i) == Tile::Tree &&
+			get(tiles, width, from_x    , from_y + i) == Tile::Tree &&
+			get(tiles, width, from_x + i, from_y    ) == Tile::Tree;
+		if artificial {
+			c += 1;
+		}
+		i+=1;
+	}
+	return c;
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+
+	let sum = 0;
+	for let y = 0; y < inp.height; y+=1 {
+	for let x = 0; x < inp.width; x+=1 {
+		sum += count_artificial_rotated(&inp.tiles, inp.width, inp.height, x, y);
+	}}
+
+	std::printf("Squares: %d\n", sum);
+
+	input::free(&inp);
+}
+
+
+fn rotated_squares(
+	tiles: *vec::Vec, width: u32, _height: u32, 
+	x: int, y: int, size: int
+): int {
+	let c = 0;
+	for let i = 0; i < size; i+=1 {
+		let tl = get(tiles, width, x + i   , y    ) == Tile::Tree;
+		let tr = get(tiles, width, x + size, y + i) == Tile::Tree;
+		let br = get(tiles, width, x + size - i, y + size) == Tile::Tree;
+		let bl = get(tiles, width, x, y + size - i) == Tile::Tree;
+		if tl && tr && br && bl {
+			c += 1;
+		}
+	}
+	return c;
+}
+
+fn count_artificial_rotated(tiles: *vec::Vec, width: u32, height: u32, from_x: int, from_y: int): int {
+	let c = 0;
+	let i = 1;
+	while from_x + i < width && from_y + i < height {
+		c += rotated_squares(tiles, width, height, from_x, from_y, i);
+		i+=1;
+	}
+	return c;
+}

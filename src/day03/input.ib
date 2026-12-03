@@ -1,0 +1,53 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+import "./mod.ib"
+
+const filename = "./inputs/day03.txt";
+// const filename = "./inputs/day03_ex.txt";
+
+struct Input {
+	tiles: vec::Vec,
+	width: u32,
+	height: u32,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let tiles = vec::new(sizeof(Tile), file.length);
+	let width: u32 = 0;
+	let height: u32 = 0;
+	for let i = 0; i < file.length; i+=1 {
+		match file.content[i] {
+		'#' => {
+			let tile: *Tile = vec::push(&tiles);
+			*tile = Tile::Tree;
+		}
+		'.' => {
+			let tile: *Tile = vec::push(&tiles);
+			*tile = Tile::Ground;
+		}
+		'\n' => {
+			height += 1;
+		}
+		}
+		if height == 0 { width += 1; }
+	}
+
+
+	fs::free(&file);
+	return Input { tiles, width, height };
+}
+
+
+pub fn free(input: *Input) {
+	vec::free(&input.tiles);
+}
+
+pub fn debug(input: Input) {
+	std::printf("Forest(%d x %d)\n", input.width, input.height);
+}
+
