@@ -1,0 +1,54 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const barcode = import "./barcode.ib"
+const color = import "./color.ib"
+
+const filename = "./inputs/day04.txt";
+// const filename = "./inputs/day04_ex.txt";
+
+struct Input {
+	barcodes: vec::Vec,
+}
+
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let barcodes = vec::new(sizeof(barcode::Barcode), 256);
+	let barcode = barcode::new();
+	for let i = 0; i < file.length; i+=1 {
+		if file.content[i] == '\n' {
+			let stored: *barcode::Barcode = vec::push(&barcodes);
+			*stored = barcode;
+			barcode = barcode::new();
+			continue;
+		}
+		let color = color::from_char(file.content[i]);
+		std::assert(color != color::Color::None || file.content[i] == '?', "Unknown color\n");
+		barcode::push(&barcode, color);
+	}
+	vec::pop(&barcodes);
+
+	fs::free(&file);
+	return Input { barcodes };
+}
+
+
+pub fn free(input: *Input) {
+	vec::free(&input.barcodes);
+}
+
+
+pub fn debug(input: *Input) {
+	std::printf("INPUT %ld:\n", input.barcodes.count);
+	for let i = 0; i < input.barcodes.count; i+=1 {
+		std::printf("[%d]: ", i);
+		let barcode: *barcode::Barcode = vec::get(&input.barcodes, i);
+		barcode::print(barcode);
+		std::putchar('\n');
+	}
+}
+

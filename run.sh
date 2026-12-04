@@ -1,5 +1,5 @@
 #!/bin/bash
 set -e
-ib --cc-flags="-O3"
+ib --cc-flags="-g"
 ./bin/main
 

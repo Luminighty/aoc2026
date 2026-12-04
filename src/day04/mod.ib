@@ -1,0 +1,78 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+const barcode = import "./barcode.ib"
+import "./color.ib"
+
+pub const TITLE = "Day 4: Perilous Pier";
+
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(&inp);
+
+	let sum = 0;
+	for let i = 0; i < inp.barcodes.count; i+=1 {
+		let barcode: *barcode::Barcode = vec::get(&inp.barcodes, i);
+		let c = find_shortest(barcode);
+		sum += c;
+		// barcode::print(barcode);
+		// std::printf(": %d\n", c);
+	}
+	std::printf("Total instructions: %d\n", sum);
+
+	input::free(&inp);
+}
+
+
+fn find_shortest(barcode: *barcode::Barcode): int {
+	for let i = 1; i <= barcode.count; i+=1 {
+		if is_valid_length(barcode, i) {
+			return i;
+		}
+	}
+	std::assert(false, "Should always find the shortest path!");
+	return -1;
+}
+
+
+fn is_valid_length(barcode: *barcode::Barcode, length: int): bool {
+	let program = vec::new(sizeof(Color), length);
+	for let i = 0; i < length; i+=1 {
+		let c: *Color = vec::push(&program);
+		*c = Color::None;
+	}
+	// std::printf("length: %d\n", length);
+	for let i = 0; i < barcode.count; i+=1 {
+		let pc = i % length;
+		let expected: Color = barcode::get(barcode, i);
+		let command: *Color = vec::get(&program, pc);
+		// std::printf("  exp: %d\tcmd: %d\n", *expected as int, *command as int);
+		if expected == Color::None {
+			continue;
+		}
+		if *command == Color::None {
+			*command = expected;
+		} else if *command != expected {
+			vec::free(&program);
+			return false;
+		}
+	}
+	vec::free(&program);
+	return true;
+}
+
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	let merged = barcode::merge(&inp.barcodes);
+
+	// barcode::print(&merged);
+	// std::printf("\n");
+	let c = find_shortest(&merged);
+	std::printf("Merged total instructions: %d\n", c);
+
+	input::free(&inp);
+}
+

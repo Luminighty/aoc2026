@@ -1,0 +1,36 @@
+pub enum Color {
+	None   = 0,
+	Red    = 1,
+	Orange = 2,
+	Yellow = 3,
+	Green  = 4,
+	Blue   = 5,
+	Violet = 6,
+}
+
+
+pub fn from_char(c: char): Color {
+	match c {
+		'r' => return Color::Red;
+		'o' => return Color::Orange;
+		'y' => return Color::Yellow;
+		'g' => return Color::Green;
+		'b' => return Color::Blue;
+		'v' => return Color::Violet;
+		_   => return Color::None;
+	}
+}
+
+
+pub fn into_char(color: Color): char {
+	match color {
+		_   => return '?';
+		Color::Red    => return 'r';
+		Color::Orange => return 'o';
+		Color::Yellow => return 'y';
+		Color::Green  => return 'g';
+		Color::Blue   => return 'b';
+		Color::Violet => return 'v';
+	}
+}
+
