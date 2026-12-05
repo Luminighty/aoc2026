@@ -1,0 +1,89 @@
+const std = import "@stdlib"
+
+pub enum Kind {
+	Num,
+	Mul,
+	Div,
+	Swp,
+	Oct,
+	Bksp,
+}
+
+
+pub struct Button {
+	kind: Kind,
+	val: u64,
+	into: u64,
+}
+
+pub fn num(number: u64): Button { return Button { kind: Kind::Num, val: number, into: 0, }; }
+pub fn mul(number: u64): Button { return Button { kind: Kind::Mul, val: number, into: 0, }; }
+pub fn div(number: u64): Button { return Button { kind: Kind::Div, val: number, into: 0, }; }
+pub fn swp(from: u64, into: u64): Button { return Button { kind: Kind::Swp, val: from, into: into, }; }
+pub fn oct():  Button { return Button { kind: Kind::Oct,  val: 0, into: 0, }; }
+pub fn bksp(): Button { return Button { kind: Kind::Bksp, val: 0, into: 0, }; }
+
+
+pub fn press(button: Button, current: u64): u64 {
+	match button.kind {
+		Kind::Num => return press_num(current, button.val);
+		Kind::Mul => return press_mul(current, button.val);
+		Kind::Div => return press_div(current, button.val);
+		Kind::Swp => return press_swp(current, button.val, button.into);
+		Kind::Oct => return press_oct(current);
+		Kind::Bksp => return press_bksp(current);
+	}
+}
+fn press_num(current: u64, num: u64): u64 {
+	return current * 10 + num;
+}
+fn press_mul(current: u64, num: u64): u64 {
+	return current * num;
+}
+fn press_div(current: u64, num: u64): u64 {
+	return current / num;
+}
+fn press_swp(current: u64, from: u64, into: u64): u64 {
+	let exp = 1;
+	let result = 0;
+	loop {
+		let digit = current % 10;
+		if digit == from {
+			digit = into;
+		}
+		result += digit * exp;
+		exp *= 10;
+		current /= 10;
+		if current == 0 {
+			return result;
+		}
+	}
+}
+fn press_oct(current: u64): u64 {
+	let exp = 1;
+	let result = 0;
+	loop {
+		let digit = current % 8;
+		result += exp * digit;
+		exp *= 10;
+		current /= 8;
+		if current == 0 {
+			return result;
+		}
+	}
+}
+fn press_bksp(current: u64): u64 {
+	return current / 10;
+}
+
+
+pub fn print(button: Button) {
+	match button.kind {
+		Kind::Num  => std::printf("  [%d] ",  button.val);
+		Kind::Mul  => std::printf(" [*%d] ",  button.val);
+		Kind::Div  => std::printf(" [/%d] ",  button.val);
+		Kind::Swp  => std::printf("[%d->%d]", button.val, button.into);
+		Kind::Oct  => std::printf(" [oct]",);
+		Kind::Bksp => std::printf("[bskp]",);
+	}
+}

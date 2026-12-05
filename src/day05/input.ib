@@ -1,0 +1,76 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const button = import "./button.ib"
+
+const filename = "./inputs/day05.txt";
+// const filename = "./inputs/day05_ex.txt";
+
+struct Input {
+	buttons: vec::Vec,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let buttons = vec::new(sizeof(button::Button), 32);
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		sv::split(&sv, '[');
+		let content = sv::split(&sv, ']');
+		if content.length > 0 {
+			let stored: *button::Button = vec::push(&buttons);
+			*stored = parse_button(content);
+			// button::print(*stored); std::printf("\n");
+		}
+	}
+
+	fs::free(&file);
+	return Input { buttons };
+}
+
+pub extern atoi(content: str): i32
+
+fn parse_button(sv: sv::StringView): button::Button {
+	if sv::eq_str(sv, "oct") { return button::oct(); }
+	if sv::eq_str(sv, "bksp") { return button::bksp(); }
+	match sv::at(sv, 0) {
+		'*' => {
+			sv = sv::drop_left(sv, 1);
+			let num = atoi(sv.string);
+			return button::mul(num);
+		}
+		'/' => {
+			sv = sv::drop_left(sv, 1);
+			let num = atoi(sv.string);
+			return button::div(num);
+		}
+		_ => {
+			let num = atoi(sv.string);
+			let swp1 = sv::find(sv, '-');
+			let swp2 = sv::find(sv, '>');
+			if swp1 != -1 && swp2 != -1 {
+				std::assert(swp1 + 1 == swp2, "malformed swap 3");
+				let rhs = sv::drop_left(sv, swp2 + 1);
+				let into = atoi(rhs.string);
+				return button::swp(num, into);
+			} else {
+				return button::num(num);
+			}
+		}
+	}
+}
+
+pub fn free(input: *Input) {
+	vec::free(&input.buttons);
+}
+
+pub fn debug(input: Input) {
+	for let i = 0; i < input.buttons.count; i+=1 {
+		let btn: *button::Button = vec::get(&input.buttons, i);
+		button::print(*btn); std::printf("\n");
+	}
+}
+

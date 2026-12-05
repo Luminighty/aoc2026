@@ -1,0 +1,91 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+const set = import "@hashset"
+const input = import "./input.ib"
+const button = import "./button.ib"
+
+pub const TITLE = "Day 5: Rhythmic Factory";
+
+fn hash(i: *u64): int { return *i; }
+fn eq(lhs: *u64, rhs: *u64): bool { return *lhs == *rhs; }
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+	let nums = set::new(sizeof(u64), hash, eq);
+
+	possible_nums(&inp.buttons, &nums, 0, 3);
+
+	let sum = 0;
+	for let iter = set::iter(&nums); set::has_next(&iter); set::next(&iter) {
+		let val: *u64 = iter.value;
+		sum += *val;
+	}
+	std::printf("Count: %d;\tSum: %ld\n", nums.count, sum);
+
+	set::free(&nums);
+	input::free(&inp);
+}
+
+
+fn possible_nums(buttons: *vec::Vec, set: *set::HashSet, current: u64, depth: u64) {
+	set::find_or_insert(set, &current);
+	if depth == 0 { return; }
+	for let i = 0; i < buttons.count; i+=1 {
+		let btn: *button::Button = vec::get(buttons, i);
+		let new = button::press(*btn, current);
+		possible_nums(buttons, set, new, depth - 1);
+	}
+}
+
+
+fn test() {
+	debug(0, button::num(3));
+	debug(3, button::num(3));
+	debug(0, button::mul(11));
+	debug(123, button::mul(11));
+	debug(118, button::div(7));
+	debug(16, button::div(7));
+	debug(101, button::swp(1, 8));
+	debug(0, button::swp(0, 8));
+	debug(123, button::oct());
+	debug(173, button::oct());
+	debug(26, button::bksp());
+	debug(5, button::bksp());
+}
+
+fn debug(current: u64, button: button::Button) {
+	std::printf("%d\t", current);
+	button::print(button);
+	std::printf(" -> %d\n", button::press(button, current));
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+
+	let nums = set::new(sizeof(u64), hash, eq);
+
+	all_possible_nums(&inp.buttons, &nums, 0);
+
+	let sum = 0;
+	for let iter = set::iter(&nums); set::has_next(&iter); set::next(&iter) {
+		let val: *u64 = iter.value;
+		sum += *val;
+	}
+	std::printf("Count: %d;\tSum: %ld\n", nums.count, sum);
+
+	set::free(&nums);
+	input::free(&inp);
+}
+
+fn all_possible_nums(buttons: *vec::Vec, set: *set::HashSet, current: u64) {
+	if set::find(set, &current) != null { return; }
+	set::find_or_insert(set, &current);
+	for let i = 0; i < buttons.count; i+=1 {
+		let btn: *button::Button = vec::get(buttons, i);
+		let new = button::press(*btn, current);
+		if new > 9999 { continue; }
+		all_possible_nums(buttons, set, new);
+	}
+}
+
