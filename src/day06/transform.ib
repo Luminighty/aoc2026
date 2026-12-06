@@ -1,0 +1,70 @@
+pub struct Transform {
+	a: int, b: int,
+	c: int, d: int,
+}
+
+pub struct Vec2 { x: int, y: int, }
+
+pub const IDENT = Transform {
+	a: 1, b: 0,
+	c: 0, d: 1,
+};
+
+pub fn vec2(x: int, y: int): Vec2 {
+	return Vec2 { x, y };
+}
+pub fn add(lhs: Vec2, rhs: Vec2): Vec2 {
+	return Vec2 {
+		x: rhs.x + lhs.x,
+		y: rhs.y + lhs.y,
+	};
+}
+pub fn sub(lhs: Vec2, rhs: Vec2): Vec2 {
+	return Vec2 {
+		x: rhs.x - lhs.x,
+		y: rhs.y - lhs.y,
+	};
+}
+pub fn eq(lhs: Vec2, rhs: Vec2): bool {
+	return lhs.x == rhs.x && lhs.y == rhs.y;
+}
+
+pub fn apply(transform: Transform, v: Vec2): Vec2 {
+	return Vec2 {
+		x: transform.a * v.x + transform.b * v.y,
+		y: transform.c * v.x + transform.d * v.y,
+	};
+}
+
+pub fn flip_y(from: Transform): Transform {
+	const FLIP_Y = Transform {
+		a: 1, b: 0,
+		c: 0, d: -1,
+	};
+	return mul(from, FLIP_Y);
+}
+
+pub fn flip_x(from: Transform): Transform {
+	const FLIP_X = Transform {
+		a: -1, b: 0,
+		c: 0, d: 1,
+	};
+	return mul(from, FLIP_X);
+}
+
+pub fn rotate(from: Transform): Transform {
+	const ROTATE = Transform {
+		a: 0, b: -1,
+		c: 1, d:  0,
+	};
+	return mul(from, ROTATE);
+}
+
+fn mul(lhs: Transform, rhs: Transform): Transform {
+	return Transform {
+		a: lhs.a * rhs.a + lhs.b * rhs.c,
+		b: lhs.a * rhs.b + lhs.b * rhs.d,
+		c: lhs.c * rhs.a + lhs.d * rhs.c,
+		d: lhs.c * rhs.b + lhs.d * rhs.d,
+	};
+}

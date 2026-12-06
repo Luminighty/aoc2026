@@ -3,8 +3,8 @@ const fs = import "@fs"
 const vec = import "@vec"
 const sv = import "@stringview"
 
-// const filename = "./inputs/day02.txt";
-// const filename = "./inputs/day02_ex.txt";
+// const filename = "./inputs/day0X.txt";
+// const filename = "./inputs/day0X_ex.txt";
 
 struct Input {
 }

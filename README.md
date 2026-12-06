@@ -5,6 +5,7 @@ My solutions to Advent of Code 2026 using `iblang` the language I'm developing.
 
 ## Found Compiler Bugs:
 
+**FIXED**
 ```ib
 for let i = 0; i < input.numbers.length; i+=1 {
                                  ^ undefined field segfaults :(
@@ -17,6 +18,7 @@ Assertion Error: field_idx not found!
 ./run.sh: line 3: 16130 Aborted                    (core dumped) ib --cc-flags="-O3"
 ```
 
+**FIXED**
 ```ib
 pub fn from_char(c: char): Color {
 	match c {

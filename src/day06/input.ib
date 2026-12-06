@@ -1,0 +1,51 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const grid = import "./grid.ib"
+const mod = import "./mod.ib"
+
+const filename = "./inputs/day06.txt";
+// const filename = "./inputs/day06_ex.txt";
+
+struct Input {
+	grid: grid::Grid,
+	is_example: bool,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+	let grid = grid::new();
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		let line = sv::split(&sv, '\n');
+		// sv::print(line); std::printf("\n");
+		parse_light(&grid, line);
+	}
+	let is_example = grid.lights.count < 32;
+
+	fs::free(&file);
+	return Input { grid, is_example };
+}
+
+
+pub extern atoi(content: str): i32
+pub fn parse_light(grid: *grid::Grid, sv: sv::StringView) {
+	let from_sv = sv::split(&sv, '-');
+	let from = atoi(from_sv.string);
+	while sv.length > 0 {
+		let into_sv = sv::split(&sv, ',');
+		let into = atoi(into_sv.string);
+		grid::connect(grid, from, into);
+	}
+}
+
+pub fn free(input: *Input) {
+	grid::free(&input.grid);
+}
+
+pub fn debug(input: Input) {
+	grid::debug(&input.grid);
+}
+

@@ -1,0 +1,122 @@
+const vec = import "@vec"
+const std = import "@stdlib"
+
+const NONE: int = 0;
+
+pub struct Connection {
+	node: int,
+	count: int,
+}
+pub struct Node {
+	id: int,
+	next_node: int,
+}
+
+pub struct Grid {
+	// [id] -> Connection
+	lights: vec::Vec,
+	nodes: vec::Vec,
+}
+
+
+pub fn new(): Grid {
+	return Grid {
+		lights: vec::new(sizeof(Connection), 2048),
+		nodes: vec::new(sizeof(Node), 4096),
+	};
+}
+
+pub fn free(grid: *Grid) {
+	vec::free(&grid.lights);
+	vec::free(&grid.nodes);
+}
+
+
+pub fn connect(grid: *Grid, from: int, into: int) {
+	insert_light(grid, from);
+	insert_light(grid, into);
+	if is_connected(grid, from, into) {
+		return;
+	}
+	let from_c: *Connection = vec::get(&grid.lights, from);
+	let from_node_idx = grid.nodes.count;
+	let from_new: *Node = vec::push(&grid.nodes);
+	from_new.id = into;
+	from_new.next_node = from_c.node;
+	from_c.count += 1;
+	from_c.node = from_node_idx;
+
+	let into_c: *Connection = vec::get(&grid.lights, into);
+	let into_node_idx = grid.nodes.count;
+	let into_new: *Node = vec::push(&grid.nodes);
+	into_new.id = from;
+	into_new.next_node = into_c.node;
+	into_c.count += 1;
+	into_c.node = into_node_idx;
+}
+
+
+pub fn count(grid: *Grid, id: int): int {
+	let conn: *Connection = vec::get(&grid.lights, id);
+	return conn.count;
+}
+
+struct NodeIter {
+	grid: *Grid,
+	node: Node,
+	count: int,
+}
+
+pub fn iter(grid: *Grid, id: int): NodeIter {
+	insert_light(grid, id);
+	let conn: *Connection = vec::get(&grid.lights, id);
+	if conn.count == 0 {
+		return NodeIter { grid, count: 0, node: Node {} };
+	}
+	let node: *Node = vec::get(&grid.nodes, conn.node);
+	return NodeIter {
+		grid, node: *node,
+		count: conn.count,
+	};
+}
+
+pub fn has_next(iter: *NodeIter): bool {
+	return iter.count > 0;
+}
+
+pub fn next(iter: *NodeIter) {
+	let next_node: *Node = vec::get(&iter.grid.nodes, iter.node.next_node);
+	iter.node = *next_node;
+	iter.count -= 1;
+}
+
+fn is_connected(grid: *Grid, from: int, into: int): bool {
+	for let iter = iter(grid, from); has_next(&iter); next(&iter) {
+		if iter.node.id == into {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+fn insert_light(grid: *Grid, id: int) {
+	if grid.lights.count > id { return; }
+	while id >= grid.lights.count {
+		let light: *Connection = vec::push(&grid.lights);
+		light.node = NONE;
+		light.count = 0;
+	}
+}
+
+
+pub fn debug(grid: *Grid) {
+	for let i = 0; i < grid.lights.count; i+=1 {
+		if count(grid, i) == 0 { continue; }
+		std::printf("[%d] -> ", i);
+		for let iter = iter(grid, i); has_next(&iter); next(&iter) {
+			std::printf("[%d] ", iter.node.id);
+		}
+		std::printf("\n");
+	}
+}

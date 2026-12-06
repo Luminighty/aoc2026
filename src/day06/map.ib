@@ -1,0 +1,152 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+const grid = import "./grid.ib"
+
+
+const NONE: int = 0;
+
+pub struct Map {
+	lights: vec::Vec,
+	width: int,
+	height: int,
+}
+
+pub fn from_grid(grid: *grid::Grid): Map {
+	let node_tl = topleft(grid);
+	let iter = grid::iter(grid, node_tl);
+	let x1 = iter.node.id;
+	grid::next(&iter);
+	let y1 = iter.node.id;
+	let width = edge_length(grid, x1, node_tl) + 1;
+	let height = edge_length(grid, y1, node_tl) + 1;
+	let lights = init_lights(width, height);
+	let map = Map {
+		width, height, lights,
+	};
+	set(&map, 0, 0, node_tl);
+	fill_edge(grid, &map, x1, node_tl, 1, 0, 1, 0);
+	fill_edge(grid, &map, y1, node_tl, 0, 1, 0, 1);
+	// Top Right
+	fill_edge(
+		grid, &map,
+		// prev is the already known edge
+		get(&map, width - 1, 0), get(&map, width - 2, 0),
+		width - 1, 0, 0, 1
+	);
+	fill_edge(
+		grid, &map,
+		// prev is the already known edge
+		get(&map, 0, height - 1), get(&map, 0, height - 2),
+		0, height - 1, 1, 0
+	);
+	for let y = 1; y < height - 1; y+=1 {
+	for let x = 1; x < width  - 1; x+=1 {
+		let a = get(&map, x - 1, y);
+		let b = get(&map, x, y - 1);
+		let other = get(&map, x - 1, y - 1);
+		let node = find_shared_node(grid, a, b, other);
+		set(&map, x, y, node);
+	}}
+	// std::printf("Map(%d, %d)\n", map.width, map.height);
+	// print(&map);
+	return map;
+}
+
+
+fn find_shared_node(grid: *grid::Grid, a: int, b: int, other: int): int {
+	for let iter_a = grid::iter(grid, a); grid::has_next(&iter_a); grid::next(&iter_a) {
+		if iter_a.node.id == other { continue; }
+		for let iter_b = grid::iter(grid, b); grid::has_next(&iter_b); grid::next(&iter_b) {
+			if iter_b.node.id == other { continue; }
+			if iter_a.node.id == iter_b.node.id {
+				return iter_a.node.id;
+			}
+		}
+	}
+	std::printf("No shared node found %d %d!\n", a, b);
+	std::abort();
+}
+
+fn topleft(grid: *grid::Grid): int {
+	for let i = 0; i < grid.lights.count; i+=1 {
+		if grid::count(grid, i) == 2 {
+			return i;
+		}
+	}
+	return NONE;
+}
+
+fn init_lights(width: int, height: int): vec::Vec {
+	let lights = vec::new(sizeof(int), width * height);
+	for let x = 0; x < width; x+=1 {
+	for let y = 0; y < height; y+=1 {
+		let l: *int = vec::push(&lights);
+		*l = NONE;
+	}}
+	return lights;
+}
+
+fn fill_edge(
+	grid: *grid::Grid, map: *Map,
+	edge: int, corner: int,
+	x: int, y: int,
+	dx: int, dy: int
+) {
+	// std::printf("fill_edge(edge: %d, corn: %d, x: %d, y: %d, dx: %d, dy: %d)\n", edge, corner, x, y, dx, dy);
+	let prev = corner;
+	let node = edge;
+	loop {
+		set(map, x, y, node);
+		let next = next_edge(grid, node, prev);
+		x += dx;
+		y += dy;
+		prev = node;
+		node = next;
+		if grid::count(grid, node) == 2 {
+			set(map, x, y, node);
+			return;
+		}
+	}
+}
+pub fn center(map: *Map): int {
+	return get(map, map.width / 2, map.height / 2);
+}
+
+fn set(map: *Map, x: int, y: int, id: int) {
+	let l: *int = vec::get(&map.lights, idx(map, x, y));
+	*l = id;
+}
+pub fn get(map: *Map, x: int, y: int): int {
+	let l: *int = vec::get(&map.lights, idx(map, x, y));
+	return *l;
+}
+fn idx(map: *Map, x: int, y: int): int {
+	return map.width * y + x;
+}
+
+fn next_edge(grid: *grid::Grid, curr_edge: int, prev_edge: int): int {
+	for let iter = grid::iter(grid, curr_edge); grid::has_next(&iter); grid::next(&iter) {
+		if iter.node.id == prev_edge { continue; }
+		if grid::count(grid, iter.node.id) > 3 { continue; }
+		return iter.node.id;
+	}
+	std::printf("Not correct next_edge call!\n");
+	std::abort();
+}
+
+fn edge_length(grid: *grid::Grid, node: int, prev: int): int {
+	// std::printf("  edge_length %d %d\n", node, prev);
+	if grid::count(grid, node) == 2 { return 1; }
+	let edge = next_edge(grid, node, prev);
+	return edge_length(grid, edge, node) + 1;
+}
+
+
+fn print(map: *Map) {
+	for let y = 0; y < map.height; y+=1 {
+		for let x = 0; x < map.width; x+=1 {
+			std::printf("  %d  ", get(map, x, y));
+		}
+		std::printf("\n");
+	}
+}

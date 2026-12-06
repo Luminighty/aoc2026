@@ -1,0 +1,137 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+const input = import "./input.ib"
+const map = import "./map.ib"
+const transform = import "./transform.ib"
+
+pub const TITLE = "Day 6: Obscured Airfield";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+	let map = map::from_grid(&inp.grid);
+	let center = map::center(&map);
+
+	std::printf("Center Light: %d\n", center);
+
+	input::free(&inp);
+}
+
+fn abs(i: int): int {
+	if i < 0 { return -i; }
+	return i;
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	let map = map::from_grid(&inp.grid);
+
+	let guide = Guide {};
+	if inp.is_example {
+		guide = guide_ex(&map);
+	} else {
+		guide = guide_real(&map);
+	}
+
+	let found = find_orientation(&map, &guide);
+	if found {
+		std::printf("Light(2026): %d,%d\n", abs(guide.result.x), abs(guide.result.y));
+	} else {
+		std::printf("Orientation not found :(\n");
+	}
+
+	input::free(&inp);
+}
+
+fn guide_real(map: *map::Map): Guide {
+	std::printf("Using actual guide\n");
+	return Guide {
+		target1: transform::vec2(47, 30),
+		target2: transform::vec2(29, 59),
+		target3: transform::vec2(56, 35),
+		actual1: find_coord(map, 1),
+		actual2: find_coord(map, 2),
+		actual3: find_coord(map, 3),
+		wanted: find_coord(map, 2026),
+		result: transform::vec2(0, 0),
+	};
+}
+
+fn guide_ex(map: *map::Map): Guide {
+	std::printf("Using example guide\n");
+	return Guide {
+		target1: transform::vec2(11, 20),
+		target2: transform::vec2(10, 22),
+		target3: transform::vec2(12, 20),
+		actual1: find_coord(map, 1),
+		actual2: find_coord(map, 2),
+		actual3: find_coord(map, 3),
+		wanted: find_coord(map, 7),
+		result: transform::vec2(0, 0),
+	};
+}
+
+pub struct Guide {
+	target1: transform::Vec2,
+	target2: transform::Vec2,
+	target3: transform::Vec2,
+	actual1: transform::Vec2,
+	actual2: transform::Vec2,
+	actual3: transform::Vec2,
+	wanted: transform::Vec2,
+	result: transform::Vec2,
+}
+
+fn find_orientation(map: *map::Map, guide: *Guide): bool {
+	let transform = transform::IDENT;
+	if try_rotate(map, guide, transform) { return true; }
+	let transform = transform::flip_x(transform::IDENT);
+	if try_rotate(map, guide, transform) { return true; }
+	let transform = transform::flip_y(transform::IDENT);
+	if try_rotate(map, guide, transform) { return true; }
+	let transform = transform::flip_x(transform::flip_y(transform::IDENT));
+	if try_rotate(map, guide, transform) { return true; }
+	return false;
+}
+
+fn try_rotate(map: *map::Map, guide: *Guide, transform: transform::Transform): bool {
+	if check(map, guide, transform) { return true; } // deg0
+	transform = transform::rotate(transform);
+	if check(map, guide, transform) { return true; } // deg90
+	transform = transform::rotate(transform);
+	if check(map, guide, transform) { return true; } // deg180
+	transform = transform::rotate(transform);
+	if check(map, guide, transform) { return true; } // deg270
+	return false;
+}
+
+fn check(_map: *map::Map, guide: *Guide, transform: transform::Transform): bool {
+	let delta1 = transform::sub(guide.target1, transform::apply(transform, guide.actual1));
+	let delta2 = transform::sub(guide.target2, transform::apply(transform, guide.actual2));
+	let delta3 = transform::sub(guide.target3, transform::apply(transform, guide.actual3));
+	let valid = transform::eq(delta1, delta2) && transform::eq(delta2, delta3);
+	// std::printf("d1(%d, %d)\t", delta1.x, delta1.y);
+	// std::printf("d2(%d, %d)\t", delta2.x, delta2.y);
+	// std::printf("d3(%d, %d)\n", delta2.x, delta2.y);
+	if valid {
+		let delta = delta1;
+		let origin = transform::apply(transform, transform::vec2(0, 0));
+		let transformed = transform::apply(transform, guide.wanted);
+		let result = transform::add(delta, transform::sub(transformed, origin));
+		// std::printf("res(%d, %d)\t", result.x, result.y);
+		guide.result = result;
+	}
+	return valid;
+}
+
+fn find_coord(map: *map::Map, node: int): transform::Vec2 {
+	for let y = 0; y < map.height; y+=1 {
+	for let x = 0; x < map.width; x+=1 {
+		if map::get(map, x, y) == node {
+			return transform::vec2(x, y);
+		}
+	}}
+	std::printf("Node not found %d!\n", node);
+	std::abort();
+}
+
