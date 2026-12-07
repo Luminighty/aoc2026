@@ -92,6 +92,20 @@ pub fn pop(vec: *Vec): *any {
 	return element;
 }
 
+// Swap removes an element
+pub fn remove(vec: *Vec, idx: int): bool {
+	stdlib::assert(is_initialized(vec), "vec::pop not initialized!");
+	if vec.count < idx { return false; }
+	if vec.count == idx {
+		vec.count -= 1;
+		return true;
+	}
+	let element = get(vec, idx);
+	let last_elem = last(vec);
+	vec.count -= 1;
+	stdlib::memcpy(element, last_elem, vec.item_size);
+	return true;
+}
 
 pub fn get(vec: *Vec, idx: u64): *any {
 	stdlib::assert(is_initialized(vec), "vec::get not initialized!");

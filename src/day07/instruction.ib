@@ -1,0 +1,67 @@
+const std = import "@stdlib"
+
+pub enum Kind {
+	Exact,
+	Between,
+	Delta,
+}
+
+pub struct Instruction {
+	kind: Kind,
+	key: str,
+	x: int,
+	y: int,
+	from: str,
+	to: str,
+	resolving: bool,
+}
+
+
+pub fn exact(key: str, x: int, y: int): Instruction {
+	return Instruction {
+		key,
+		kind: Kind::Exact,
+		x, y, from: null, to: null,
+		resolving: false,
+	};
+}
+
+pub fn between(key: str, from: str, to: str): Instruction {
+	return Instruction {
+		key,
+		kind: Kind::Between,
+		x: 0, y: 0, from, to,
+		resolving: false,
+	};
+}
+
+pub fn delta(key: str, x: int, y: int, from: str): Instruction {
+	return Instruction {
+		key,
+		kind: Kind::Delta,
+		x, y, from, to: null,
+		resolving: false,
+	};
+}
+
+pub fn free(instruction: *Instruction) {
+	if instruction.key != null {
+		std::free(instruction.key);
+	}
+	if instruction.from != null {
+		std::free(instruction.from);
+	}
+	if instruction.to != null {
+		std::free(instruction.to);
+	}
+	std::memset(instruction, 0, sizeof(Instruction));
+}
+
+
+pub fn print(instr: *Instruction) {
+	match instr.kind {
+		Kind::Exact   => std::printf("%s is at %d,%d", instr.key, instr.x, instr.y),
+		Kind::Between => std::printf("%s is between %s,%s", instr.key, instr.from, instr.to),
+		Kind::Delta   => std::printf("%s is %d,%d from %s", instr.key, instr.x, instr.y, instr.from),
+	}
+}

@@ -1,5 +1,5 @@
 #!/bin/bash
 set -e
-ib --cc-flags="-g"
+ib --cc-flags="-g -O0 -fsanitize=address -fno-omit-frame-pointer"
 ./bin/main
 

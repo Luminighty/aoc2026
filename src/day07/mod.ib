@@ -1,0 +1,235 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+const instr = import "./instruction.ib"
+
+pub const TITLE = "Day 7: Lava Flows";
+
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+
+	let shovel = resolve(&inp.locs, "SHOVEL");
+	instr::print(shovel);
+	std::printf("\n");
+
+	input::free(&inp);
+}
+
+
+fn resolve(locs: *vec::Vec, needle: str): *instr::Instruction {
+	let i: *instr::Instruction = find(locs, needle);
+	if i == null { return null; }
+	match i.kind {
+		instr::Kind::Exact => return i;
+		instr::Kind::Between => {
+			let lhs = resolve(locs, i.from);
+			let rhs = resolve(locs, i.to);
+			if lhs == null { return null; }
+			if rhs == null { return null; }
+			let x = (lhs.x + rhs.x) / 2;
+			let y = (lhs.y + rhs.y) / 2;
+			i.x = x;
+			i.y = y;
+			i.kind = instr::Kind::Exact;
+			return i;
+		}
+		instr::Kind::Delta => {
+			let from = resolve(locs, i.from);
+			if from == null { return null; }
+			i.x += from.x;
+			i.y += from.y;
+			i.kind = instr::Kind::Exact;
+			return i;
+		}
+	}
+}
+
+
+fn find(locs: *vec::Vec, needle: str): *instr::Instruction {
+	for let i = 0; i < locs.count; i+=1 {
+		let l: *instr::Instruction = vec::get(locs, i);
+		if l.resolving { continue; }
+		if std::strcmp(l.key, needle) == 0 {
+			return l;
+		}
+	}
+	return null;
+}
+
+
+fn copy_str(s: str): str {
+	let len = std::strlen(s);
+	let new_str: str = std::malloc(sizeof(char) * (len + 1));
+	std::memcpy(new_str, s, sizeof(char) * (len + 1));
+	new_str[len] = '\n';
+	return new_str;
+}
+
+struct Vec2 { x: int, y: int, }
+
+fn str_hash(s: *str): int {
+	let s = *s;
+	let h = 0;
+	for let i = 0; s[i] != '\0'; i+=1 {
+		h += s[i] - 65;
+		h *= 27;
+	}
+	return h;
+}
+fn str_eq(lhs: *str, rhs: *str): bool {
+	return std::strcmp(*lhs, *rhs) == 0;
+}
+
+fn step_resolve_all(resolved: *map::HashMap, locs: *vec::Vec) {
+	let betweens = 0;
+	let deltas = 0;
+	for let i = 0; i < locs.count; i+=1 {
+		let l: *instr::Instruction = vec::get(locs, i);
+		match l.kind {
+			instr::Kind::Exact => {
+				// if map::find(resolved, &l.key) == null {
+				let pos = Vec2 { x: l.x, y: l.y };
+				map::insert(resolved, &l.key, &pos);
+				// let rem: *int = vec::push(&to_remove); *rem = i;
+				// }
+			}
+			instr::Kind::Delta => {
+				let key:  *Vec2 = map::find(resolved, &l.key);
+				let from: *Vec2 = map::find(resolved, &l.from);
+				if key == null && from != null {
+					let pos = Vec2 {
+						x: l.x + from.x,
+						y: l.y + from.y,
+					};
+					map::insert(resolved, &l.key, &pos);
+					std::printf("Delta[!%s!, %s]\n", l.key, l.from);
+					// let rem: *int = vec::push(&to_remove); *rem = i;
+				} else if key != null && from == null {
+					let pos = Vec2 {
+						x: key.x - l.x,
+						y: key.y - l.y,
+					};
+					map::insert(resolved, &l.from, &pos);
+					std::printf("Delta[%s, !%s!]\n", l.key, l.from);
+					// let rem: *int = vec::push(&to_remove); *rem = i;
+				} else if key == null && from == null {
+					res_print(l, resolved); std::printf("\n");
+					deltas += 1;
+				}
+			}
+			instr::Kind::Between => {
+				let key:  *Vec2 = map::find(resolved, &l.key);
+				let from: *Vec2 = map::find(resolved, &l.from);
+				let to:   *Vec2 = map::find(resolved, &l.to);
+				if key == null && to != null && from != null {
+					let pos = v2_between(from, to);
+					map::insert(resolved, &l.key, &pos);
+					std::printf("Between[!%s!, %s, %s]\n", l.key, l.from, l.to);
+					// let rem: *int = vec::push(&to_remove); *rem = i;
+				} else if key != null && from == null && to != null {
+					let pos = v2_between_center(key, to);
+					map::insert(resolved, &l.from, &pos);
+					std::printf("Between[%s, !%s!, %s]\n", l.key, l.from, l.to);
+					// let rem: *int = vec::push(&to_remove); *rem = i;
+				} else if key != null && from != null && to == null {
+					let pos = v2_between_center(key, from);
+					map::insert(resolved, &l.to, &pos);
+					std::printf("Between[%s, %s, !%s!]\n", l.key, l.from, l.to);
+					// let rem: *int = vec::push(&to_remove); *rem = i;
+				} else if key == null || to == null || from == null {
+					// std::printf("Between[%s, %s, %s]\n", l.key, l.from, l.to);
+					res_print(l, resolved); std::printf("\n");
+					betweens += 1;
+				}
+			}
+		}
+	}
+}
+
+pub fn res_print(i: *instr::Instruction, resolved: *map::HashMap) {
+	match i.kind {
+		instr::Kind::Exact   => std::printf("%s is at %d,%d", i.key, i.x, i.y),
+		instr::Kind::Between => {
+			let key: *Vec2 = map::find(resolved, &i.key);
+			if key != null {
+				std::printf("%s(%d;%d) is between ", i.key, key.x, key.y);
+			} else {
+				std::printf("%s is between ", i.key);
+			}
+			let from: *Vec2 = map::find(resolved, &i.from);
+			if from != null {
+				std::printf("%s(%d;%d), ", i.from, from.x, from.y);
+			} else {
+				std::printf("%s, ", i.from);
+			}
+			let to:   *Vec2 = map::find(resolved, &i.to);
+			if to != null {
+				std::printf("%s(%d;%d)", i.to, to.x, to.y);
+			} else {
+				std::printf("%s", i.to);
+			}
+		}
+		instr::Kind::Delta   => {
+			let key: *Vec2 = map::find(resolved, &i.key);
+			if key != null {
+				std::printf("%s(%d;%d) is ", i.key, key.x, key.y);
+			} else {
+				std::printf("%s is ", i.key);
+			}
+			std::printf("%d,%d from ", i.x, i.y);
+			let from: *Vec2 = map::find(resolved, &i.from);
+			if from != null {
+				std::printf("%s(%d;%d), ", i.from, from.x, from.y);
+			} else {
+				std::printf("%s, ", i.from);
+			}
+		}
+	}
+}
+
+fn v2_between(from: *Vec2, to: *Vec2): Vec2 {
+	return Vec2 {
+		x: (from.x + to.x) / 2,
+		y: (from.y + to.y) / 2,
+	};
+}
+fn v2_between_center(center: *Vec2, other: *Vec2): Vec2 {
+	return Vec2 {
+		x: center.x + center.x - other.x,
+		y: center.y + center.y - other.y,
+	};
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+
+	let resolved = map::new(sizeof(str), sizeof(Vec2), str_hash, str_eq);
+	let rocks: *Vec2 = null;
+	let needle = "X";
+	let last_c = 0;
+	while rocks == null {
+		std::printf("                            \n");
+		std::printf("=========== STEP ===========\n");
+		std::printf("                            \n");
+		step_resolve_all(&resolved, &inp.locs);
+		// std::printf("Resolved %d\n", resolved.count);
+		rocks = map::find(&resolved, &needle);
+		if last_c == resolved.count {
+			break;
+		}
+		last_c = resolved.count;
+	}
+
+	if rocks != null {
+		std::printf("Rocks are at %d;%d\n", rocks.x, rocks.y);
+	} else {
+		std::printf("Not found :(\n");
+	}
+	map::free(&resolved);
+
+	input::free(&inp);
+}

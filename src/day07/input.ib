@@ -1,0 +1,104 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const map = import "@hashmap"
+const instr = import "./instruction.ib"
+
+const filename = "./inputs/day07.txt";
+// const filename = "./inputs/day07_ex.txt";
+
+struct Input {
+	locs: vec::Vec,
+}
+
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let locs = vec::new(sizeof(instr::Instruction), 4096);
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		let line = sv::split(&sv, '\n');
+		let l: *instr::Instruction = vec::push(&locs);
+		*l = parse_instr(line);
+	}
+
+	fs::free(&file);
+	return Input { locs };
+}
+
+
+pub extern atoi(content: str): i32
+fn parse_instr(sv: sv::StringView): instr::Instruction {
+	let key = sv::split(&sv, ' ');
+	let key = sv::to_str(key);
+	std::assert(consume(&sv, "is "), "Malformed instruction (is)");
+	if consume(&sv, "between ") {
+		let from = sv::split(&sv, ' ');
+		std::assert(consume(&sv, "and "), "Malformed instruction (is)");
+		let to = sv;
+		let from = sv::to_str(from);
+		let to = sv::to_str(to);
+		return instr::between(key, from, to);
+	}
+	if consume(&sv, "at ") {
+		let x = sv::split(&sv, ',');
+		let y = sv;
+		let x = atoi(x.string);
+		let y = atoi(y.string);
+		return instr::exact(key, x, y);
+	}
+	let dx = sv::split(&sv, ',');
+	let dy = sv::split(&sv, ' ');
+	std::assert(consume(&sv, "from "), "Malformed instruction (is)");
+	let from = sv;
+
+	let dx = parse_signed(dx);
+	let dy = parse_signed(dy);
+	let from = sv::to_str(from);
+	return instr::delta(key, dx, dy, from);
+}
+
+fn parse_signed(sv: sv::StringView): int {
+	let sign = 1;
+	if sv::at(sv, 0) == '-' {
+		sign = -1;
+		sv = sv::drop_left(sv, 1);
+	} else if sv::at(sv, 0) == '+' {
+		sign = 1;
+		sv = sv::drop_left(sv, 1);
+	}
+	let val = atoi(sv.string);
+	return val * sign;
+}
+
+fn consume(sv: *sv::StringView, cake: str): bool {
+	let i = 0;
+	while cake[i] != '\0' {
+		if sv::at(*sv, i) != cake[i] {
+			return false;
+		}
+		i += 1;
+	}
+	*sv = sv::drop_left(*sv, i);
+	return true;
+}
+
+pub fn free(input: *Input) {
+	for let i = 0; i < input.locs.count; i+=1 {
+		let i: *instr::Instruction = vec::get(&input.locs, i);
+		instr::free(i);
+	}
+	vec::free(&input.locs);
+}
+
+pub fn debug(input: Input) {
+	for let i = 0; i < input.locs.count; i+=1 {
+		let i: *instr::Instruction = vec::get(&input.locs, i);
+		instr::print(i);
+		std::printf("\n");
+	}
+}
+
