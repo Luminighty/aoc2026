@@ -41,6 +41,18 @@ pub fn free(builder: *StringBuilder) {
 }
 
 
+pub fn at(builder: *StringBuilder, idx: int): char {
+	if builder.length <= idx { return '\0'; }
+	let current = builder.head;
+	while current != null {
+		if current.length > idx { break; }
+		idx -= current.length;
+		current = current.next;
+	}
+	stdlib::assert(current != null, "sb:at");
+	return current.content[idx];
+}
+
 pub fn with_capacity(capacity: int): StringBuilder {
 	stdlib::assert(capacity > 0, "Capacity was not positive");
 	let node = allocate_node(capacity);

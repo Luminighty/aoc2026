@@ -1,0 +1,89 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const sb = import "@stringbuilder"
+const input = import "./input.ib"
+
+pub const TITLE = "Day 8: Word Pass";
+
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	input::debug(inp);
+
+	let password = build_password(inp.seed, inp.start, inp.length);
+
+	std::printf("Password: %s\n", password);
+
+	std::free(password);
+	input::free(&inp);
+}
+
+
+fn build_password(seed: str, start: int, len: int): str {
+	let min_len = start + len;
+	let sb = sb::with_capacity(min_len * 2);
+	sb::append(&sb, seed);
+	let step = 0;
+	while sb.length < min_len {
+		// std::printf("STEP ");
+		let s = sb::reserve(&sb, step + 1);
+		for let i = 0; i <= step; i+=1 {
+			let idx = step - i;
+			s[i] = sb::at(&sb, step + idx);
+			// std::printf("%c", s[i]);
+		}
+		step += 1;
+		// std::printf("\n");
+	}
+	// std::printf("SB: [%s]", sb::merge(&sb));
+	let password: str = std::malloc(sizeof(char) * (len + 1));
+	for let i = 0; i < len; i+=1 {
+		password[i] = sb::at(&sb, start + i - 1);
+	}
+	password[len] = '\0';
+	sb::free(&sb);
+	return password;
+}
+
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+
+	std::printf("New Password: ");
+	for let i = 0; i < inp.length; i+=1 {
+		let idx = i + inp.start + 100000000000000;
+		// let idx = i + inp.start;
+		let c = password_char(inp.seed, inp.seed_len, idx);
+		// std::printf(" => %c\n", c);
+		std::printf("%c", c);
+	}
+	std::printf("\n");
+
+	input::free(&inp);
+}
+
+
+fn password_char(seed: str, seed_len: int, idx: int): char {
+	if idx <= seed_len {
+		return seed[idx - 1];
+	}
+	let s = step(idx - seed_len);
+	// s -= 1;
+	let step_start = ((s - 1) * s) / 2;
+	let step_idx = idx - seed_len - step_start;
+	let prev_idx = s * 2 - step_idx;
+	// std::printf("%d[%d] %d -> ", s, step_idx, prev_idx);
+	return password_char(seed, seed_len, prev_idx);
+}
+
+
+extern sqrtf(val: f32): f32
+extern ceilf(val: f32): f32
+fn step(index: int): int {
+	let idx = index as f32;
+	// Quadratic formula derived from Sum formula
+	let val = ceilf((sqrtf(1.0 + 8.0 * idx) - 1.0) / 2.0);
+	// std::printf("%f ", val);
+	return val as int;
+}

@@ -1,0 +1,62 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+
+const filename = "./inputs/day08.txt";
+// const filename = "./inputs/day08_ex.txt";
+
+struct Input {
+	seed: str,
+	seed_len: int,
+	start: int,
+	length: int,
+}
+
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let sv = sv::new(file.content, file.length);
+	let seed_sv = sv::split(&sv, '\n');
+	std::assert(consume(&seed_sv, "Seed: "), "Malformed seed line");
+	let seed_len = seed_sv.length;
+	let seed = sv::to_str(seed_sv);
+	
+	let start_sv = sv::split(&sv, '\n');
+	std::assert(consume(&start_sv, "Password start: "), "Malformed pass start");
+	let start = atoi(start_sv.string);
+
+	let len_sv = sv::split(&sv, '\n');
+	std::assert(consume(&len_sv, "Password length: "), "Malformed pass len");
+	let length = atoi(len_sv.string);
+
+	fs::free(&file);
+	return Input { seed, seed_len, start, length };
+}
+
+pub extern atoi(content: str): i32
+
+pub fn free(input: *Input) {
+	std::free(input.seed);
+}
+
+fn consume(sv: *sv::StringView, cake: str): bool {
+	let i = 0;
+	while cake[i] != '\0' {
+		if sv::at(*sv, i) != cake[i] {
+			return false;
+		}
+		i += 1;
+	}
+	*sv = sv::drop_left(*sv, i);
+	return true;
+}
+
+pub fn debug(input: Input) {
+	std::printf("Seed(%d): %s\n", input.seed_len, input.seed);
+	std::printf("Pass Start: %d\n", input.start);
+	std::printf("Pass Len: %d\n", input.length);
+}
+
