@@ -1,0 +1,62 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const board = import "./board.ib"
+
+const filename = "./inputs/day09.txt";
+// const filename = "./inputs/day09_ex.txt";
+// const filename = "./inputs/day09_ex2.txt";
+
+struct Input {
+	board: board::Board,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let traces = vec::new(sizeof(board::Trace), 20000);
+
+	for let i = 0; i < file.length; i+=1 {
+		if file.content[i] == '\n' { continue; }
+		let trace: *board::Trace = vec::push(&traces);
+		*trace = parse_trace(file.content[i]);
+	}
+	let sv = sv::new(file.content, file.length);
+	let line = sv::split(&sv, '\n');
+	let width = line.length;
+	let height = file.length / (width + 1);
+
+	let board = board::new(traces, width, height);
+
+	fs::free(&file);
+	return Input { board };
+}
+
+
+fn parse_trace(c: char): board::Trace {
+	match c {
+		'#' => return board::Trace::BLOCK;
+		'.' => return board::Trace::DAMAGED;
+		'|' => return board::Trace::V;
+		'-' => return board::Trace::H;
+		'F' => return board::Trace::BR;
+		'7' => return board::Trace::BL;
+		'L' => return board::Trace::TR;
+		'J' => return board::Trace::TL;
+		_ => {
+			std::printf("Unknonwn trace '%c'", c);
+			std::abort();
+		}
+	}
+}
+
+pub fn free(input: *Input) {
+	board::free(&input.board);
+}
+
+pub fn debug(input: Input) {
+	board::debug(&input.board);
+}
+

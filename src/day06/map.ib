@@ -52,6 +52,12 @@ pub fn from_grid(grid: *grid::Grid): Map {
 	return map;
 }
 
+pub fn free(map: *Map) {
+	vec::free(&map.lights);
+	map.width = 0;
+	map.height = 0;
+}
+
 
 fn find_shared_node(grid: *grid::Grid, a: int, b: int, other: int): int {
 	for let iter_a = grid::iter(grid, a); grid::has_next(&iter_a); grid::next(&iter_a) {

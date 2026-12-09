@@ -30,7 +30,8 @@ pub fn parse_input(): Input {
 		std::assert(color != color::Color::None || file.content[i] == '?', "Unknown color\n");
 		barcode::push(&barcode, color);
 	}
-	vec::pop(&barcodes);
+	barcode::free(vec::pop(&barcodes));
+	barcode::free(&barcode);
 
 	fs::free(&file);
 	return Input { barcodes };
@@ -38,6 +39,9 @@ pub fn parse_input(): Input {
 
 
 pub fn free(input: *Input) {
+	for let i = 0; i < input.barcodes.count; i+=1 {
+		barcode::free(vec::get(&input.barcodes, i));
+	}
 	vec::free(&input.barcodes);
 }
 

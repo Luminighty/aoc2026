@@ -73,6 +73,7 @@ pub fn solve_b() {
 	let c = find_shortest(&merged);
 	std::printf("Merged total instructions: %d\n", c);
 
+	barcode::free(&merged);
 	input::free(&inp);
 }
 

@@ -16,6 +16,10 @@ pub fn new(): Barcode {
 	b.count = 0;
 	return b;
 }
+pub fn free(barcode: *Barcode) {
+	vec::free(&barcode.colors);
+	barcode.count = 0;
+}
 
 
 pub fn push(barcode: *Barcode, color: Color) {

@@ -105,7 +105,7 @@ fn step_resolve_all(resolved: *map::HashMap, locs: *vec::Vec) {
 						y: l.y + from.y,
 					};
 					map::insert(resolved, &l.key, &pos);
-					std::printf("Delta[!%s!, %s]\n", l.key, l.from);
+					// std::printf("Delta[!%s!, %s]\n", l.key, l.from);
 					// let rem: *int = vec::push(&to_remove); *rem = i;
 				} else if key != null && from == null {
 					let pos = Vec2 {
@@ -113,10 +113,10 @@ fn step_resolve_all(resolved: *map::HashMap, locs: *vec::Vec) {
 						y: key.y - l.y,
 					};
 					map::insert(resolved, &l.from, &pos);
-					std::printf("Delta[%s, !%s!]\n", l.key, l.from);
+					// std::printf("Delta[%s, !%s!]\n", l.key, l.from);
 					// let rem: *int = vec::push(&to_remove); *rem = i;
 				} else if key == null && from == null {
-					res_print(l, resolved); std::printf("\n");
+					// res_print(l, resolved); std::printf("\n");
 					deltas += 1;
 				}
 			}
@@ -127,21 +127,21 @@ fn step_resolve_all(resolved: *map::HashMap, locs: *vec::Vec) {
 				if key == null && to != null && from != null {
 					let pos = v2_between(from, to);
 					map::insert(resolved, &l.key, &pos);
-					std::printf("Between[!%s!, %s, %s]\n", l.key, l.from, l.to);
+					// std::printf("Between[!%s!, %s, %s]\n", l.key, l.from, l.to);
 					// let rem: *int = vec::push(&to_remove); *rem = i;
 				} else if key != null && from == null && to != null {
 					let pos = v2_between_center(key, to);
 					map::insert(resolved, &l.from, &pos);
-					std::printf("Between[%s, !%s!, %s]\n", l.key, l.from, l.to);
+					// std::printf("Between[%s, !%s!, %s]\n", l.key, l.from, l.to);
 					// let rem: *int = vec::push(&to_remove); *rem = i;
 				} else if key != null && from != null && to == null {
 					let pos = v2_between_center(key, from);
 					map::insert(resolved, &l.to, &pos);
-					std::printf("Between[%s, %s, !%s!]\n", l.key, l.from, l.to);
+					// std::printf("Between[%s, %s, !%s!]\n", l.key, l.from, l.to);
 					// let rem: *int = vec::push(&to_remove); *rem = i;
 				} else if key == null || to == null || from == null {
 					// std::printf("Between[%s, %s, %s]\n", l.key, l.from, l.to);
-					res_print(l, resolved); std::printf("\n");
+					// res_print(l, resolved); std::printf("\n");
 					betweens += 1;
 				}
 			}
@@ -212,9 +212,9 @@ pub fn solve_b() {
 	let needle = "X";
 	let last_c = 0;
 	while rocks == null {
-		std::printf("                            \n");
-		std::printf("=========== STEP ===========\n");
-		std::printf("                            \n");
+		// std::printf("                            \n");
+		// std::printf("=========== STEP ===========\n");
+		// std::printf("                            \n");
 		step_resolve_all(&resolved, &inp.locs);
 		// std::printf("Resolved %d\n", resolved.count);
 		rocks = map::find(&resolved, &needle);

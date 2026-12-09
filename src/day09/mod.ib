@@ -1,0 +1,116 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+const board = import "./board.ib"
+
+pub const TITLE = "Day 9: Peaceful Parlor";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+
+	while fill_board_step(&inp.board) { }
+	
+	let sum: u64 = 0;
+	for let y = 0; y < inp.board.height; y+=1 {
+	for let x = 0; x < inp.board.width; x+=1 {
+		sum += board::print_time(&inp.board, x, y);
+	}}
+	// input::debug(inp);
+	std::printf("Board print time: %lu\n", sum);
+
+	input::free(&inp);
+}
+
+
+fn fill_board_step(board: *board::Board): bool {
+	let updated = false;
+	for let y = 0; y < board.height; y+=1 {
+	for let x = 0; x < board.width; x+=1 {
+		updated = updated || try_update_tile_recursive(board, x, y);
+		// updated = updated || try_update_tile(board, x, y);
+	}}
+	return updated;
+}
+fn try_update_tile_recursive(board: *board::Board, x: int, y: int): bool {
+	let updated = try_update_tile(board, x, y);
+	if updated {
+		try_update_tile_recursive(board, x + 1, y);
+		try_update_tile_recursive(board, x - 1, y);
+		try_update_tile_recursive(board, x, y + 1);
+		try_update_tile_recursive(board, x, y - 1);
+	}
+	return updated;
+}
+
+fn try_update_tile(board: *board::Board, x: int, y: int): bool {
+	if board::get(board, x, y) != board::Trace::DAMAGED { return false; }
+	// std::printf("try_update %d %d\n", x, y);
+
+	// Traces
+	let tl = board::get(board, x - 1, y);
+	let tr = board::get(board, x + 1, y);
+	let tb = board::get(board, x, y + 1);
+	let tt = board::get(board, x, y - 1);
+
+	// Rel Traces pointing to x,y
+	let pr = board::is_points_left(tr);
+	let pl = board::is_points_right(tl);
+	let pb = board::is_points_top(tb);
+	let pt = board::is_points_bot(tt);
+
+	// Available from Dir
+	let ar = pr || (tr == board::Trace::DAMAGED);
+	let al = pl || (tl == board::Trace::DAMAGED);
+	let ab = pb || (tb == board::Trace::DAMAGED);
+	let at = pt || (tt == board::Trace::DAMAGED);
+
+	let avail = board::available(board, x, y);
+	if avail == 2 {
+		// std::printf("avail %d,%d\n", x, y);
+		let trace = updated_trace(al, ar, at, ab);
+		board::set(board, x, y, trace);
+		return true;
+	}
+	let incoming = board::incoming(board, x, y);
+	if incoming == 2 {
+		let trace = updated_trace(pl, pr, pt, pb);
+		board::set(board, x, y, trace);
+		return true;
+	}
+	return false;
+}
+
+fn updated_trace(left: bool, right: bool, top: bool, bottom: bool): board::Trace {
+	if left && right   { return board::Trace::H; }
+	if top && bottom   { return board::Trace::V; }
+	if top && left     { return board::Trace::TL; }
+	if top && right    { return board::Trace::TR; }
+	if bottom && left  { return board::Trace::BL; }
+	if bottom && right { return board::Trace::BR; }
+	std::abort();
+}
+
+pub fn solve_b() {
+
+	let inp = input::parse_input();
+	// input::debug(inp);
+
+	while fill_board_step(&inp.board) { }
+
+	// TODO: Detect small gaps (10-30 tiles in size)
+	//   And try to fill them in individually
+	//   Once found, commit them and find next gap
+	
+	let sum: u64 = 0;
+	for let y = 0; y < inp.board.height; y+=1 {
+	for let x = 0; x < inp.board.width; x+=1 {
+		sum += board::print_time(&inp.board, x, y);
+	}}
+	input::debug(inp);
+	std::printf("Board print time: %lu\n", sum);
+
+	input::free(&inp);
+}
+

@@ -14,6 +14,7 @@ pub fn solve_a() {
 
 	std::printf("Center Light: %d\n", center);
 
+	map::free(&map);
 	input::free(&inp);
 }
 
@@ -40,6 +41,7 @@ pub fn solve_b() {
 		std::printf("Orientation not found :(\n");
 	}
 
+	map::free(&map);
 	input::free(&inp);
 }
 

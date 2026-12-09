@@ -1,0 +1,137 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+
+pub enum Trace {
+	DAMAGED,
+	BLOCK,
+	H, V,
+	TL, BL,
+	TR, BR,
+}
+
+pub struct Board {
+	traces: vec::Vec,
+	width: int,
+	height: int,
+}
+
+
+pub fn new(traces: vec::Vec, width: int, height: int): Board {
+	return Board { traces, width, height, };
+}
+
+
+pub fn free(board: *Board) {
+	vec::free(&board.traces);
+	board.width = 0;
+	board.height = 0;
+}
+
+
+pub fn debug(board: *Board) {
+	std::printf("Board(%d, %d)\n", board.width, board.height);
+	for let y = 0; y < board.height; y+=1 {
+		for let x = 0; x < board.width; x+=1 {
+			let t = get(board, x, y);
+			std::putchar(trace_into_char(t));
+		}
+		std::putchar('\n');
+	}
+}
+
+pub fn incoming(board: *Board, x: int, y: int): int {
+	let c = 0;
+	let top = get(board, x, y - 1);
+	let bot = get(board, x, y + 1);
+	let lef = get(board, x - 1, y);
+	let rig = get(board, x + 1, y);
+	if is_points_bot(top)   { c+=1; }
+	if is_points_top(bot)   { c+=1; }
+	if is_points_right(lef) { c+=1; }
+	if is_points_left(rig)  { c+=1; }
+	return c;
+}
+pub fn available(board: *Board, x: int, y: int): int {
+	let c = 0;
+	let top = get(board, x, y - 1);
+	let bot = get(board, x, y + 1);
+	let lef = get(board, x - 1, y);
+	let rig = get(board, x + 1, y);
+	if top == Trace::DAMAGED || is_points_bot(top)   { c+=1; }
+	if bot == Trace::DAMAGED || is_points_top(bot)   { c+=1; }
+	if lef == Trace::DAMAGED || is_points_right(lef) { c+=1; }
+	if rig == Trace::DAMAGED || is_points_left(rig)  { c+=1; }
+	return c;
+
+}
+pub fn is_points_right(trace: Trace): bool {
+	match trace {
+		Trace::H | Trace::TR | Trace::BR => return true;
+		_ => return false;
+	}
+}
+pub fn is_points_left(trace: Trace): bool {
+	match trace {
+		Trace::H | Trace::TL | Trace::BL => return true;
+		_ => return false;
+	}
+}
+pub fn is_points_top(trace: Trace): bool {
+	match trace {
+		Trace::V | Trace::TR | Trace::TL => return true;
+		_ => return false;
+	}
+}
+pub fn is_points_bot(trace: Trace): bool {
+	match trace {
+		Trace::V | Trace::BR | Trace::BL => return true;
+		_ => return false;
+	}
+}
+
+pub fn get(board: *Board, x: int, y: int): Trace {
+	if x < 0 || x >= board.width || y < 0 || y >= board.height {
+		return Trace::BLOCK;
+	}
+	return *(vec::get(&board.traces, idx(board, x, y)) as *Trace);
+}
+pub fn set(board: *Board, x: int, y: int, trace: Trace) {
+	let t: *Trace = vec::get(&board.traces, idx(board, x, y));
+	*t = trace;
+}
+pub fn idx(board: *Board, x: int, y: int): int {
+	return board.width * y + x;
+}
+
+
+fn microsec(t: Trace): u64 {
+	match t {
+		Trace::V       => return 2;
+		Trace::H       => return 3;
+		Trace::BR      => return 5;
+		Trace::BL      => return 7;
+		Trace::TR      => return 11;
+		Trace::TL      => return 13;
+		Trace::DAMAGED => return 0;
+		Trace::BLOCK   => return 0;
+	}
+}
+
+pub fn print_time(board: *Board, x: int, y: int): u64 {
+	let pos_factor: u64 = 1 + y + x * 1000;
+	return microsec(get(board, x, y)) * pos_factor;
+}
+
+fn trace_into_char(t: Trace): char {
+	match t {
+		Trace::DAMAGED => return '.';
+		Trace::BLOCK   => return '#';
+		Trace::H       => return '-';
+		Trace::V       => return '|';
+		Trace::TL      => return 'J';
+		Trace::BL      => return '7';
+		Trace::TR      => return 'L';
+		Trace::BR      => return 'F';
+	}
+}
+
