@@ -1,0 +1,85 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+const vec2 = import "./vec2.ib"
+
+pub enum Tile {
+	WALL,
+	FLOOR,
+}
+
+pub struct Maze {
+	tiles: vec::Vec,
+	width: int,
+	height: int,
+	starts: vec::Vec,
+	goals: vec::Vec,
+}
+
+
+pub fn new(
+	tiles: vec::Vec, width: int, height: int,
+	starts: vec::Vec, goals: vec::Vec,
+): Maze {
+	return Maze { tiles, width, height, starts, goals };
+}
+
+
+pub fn free(maze: *Maze) {
+	vec::free(&maze.tiles);
+	vec::free(&maze.starts);
+	vec::free(&maze.goals);
+	maze.width = 0; maze.height = 0;
+}
+
+
+pub fn get(maze: *Maze, pos: vec2::Vec2): Tile {
+	return *(vec::get(&maze.tiles, idx(maze, pos)) as *Tile);
+}
+
+
+pub fn is_wall(maze: *Maze, pos: vec2::Vec2): bool {
+	return get(maze, pos) == Tile::WALL;
+}
+
+pub fn is_goal(maze: *Maze, pos: vec2::Vec2): bool {
+	for let i = 0; i < maze.goals.count; i+=1 {
+		let g: *vec2::Vec2 = vec::get(&maze.goals, i);
+		if vec2::eq(pos, *g) { return true; }
+	}
+	return false;
+}
+
+pub fn is_start(maze: *Maze, pos: vec2::Vec2): bool {
+	for let i = 0; i < maze.starts.count; i+=1 {
+		let g: *vec2::Vec2 = vec::get(&maze.starts, i);
+		if vec2::eq(pos, *g) { return true; }
+	}
+	return false;
+}
+
+fn idx(maze: *Maze, pos: vec2::Vec2): int {
+	return maze.width * pos.y + pos.x;
+}
+
+
+pub fn print(maze: *Maze) {
+	std::printf("Maze(%d, %d)\n", maze.width, maze.height);
+	for let y = 0; y < maze.height; y+=1 {
+		for let x = 0; x < maze.width; x+=1 {
+			if is_start(maze, vec2::new(x, y)) {
+				std::putchar('@');
+				continue;
+			}
+			if is_goal(maze, vec2::new(x, y)) {
+				std::putchar('S');
+				continue;
+			}
+			match get(maze, vec2::new(x, y)) {
+				Tile::WALL => std::putchar('#');
+				Tile::FLOOR => std::putchar('.');
+			}
+		}
+		std::putchar('\n');
+	}
+}
+

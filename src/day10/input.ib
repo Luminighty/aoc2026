@@ -1,0 +1,88 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const vec2 = import "./vec2.ib"
+const maze = import "./maze.ib"
+
+const filename = "./inputs/day10.txt";
+// const filename = "./inputs/day10_ex.txt";
+
+struct Input {
+	mazes: vec::Vec,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+
+	let mazes = vec::new(sizeof(maze::Maze), 16);
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		let stored: *maze::Maze = vec::push(&mazes);
+		*stored = parse_maze(&sv);
+	}
+
+	fs::free(&file);
+	return Input { mazes };
+}
+
+
+fn parse_maze(sv: *sv::StringView): maze::Maze {
+	let tiles = vec::new(sizeof(maze::Tile), 2048);
+	let starts = vec::new(sizeof(vec2::Vec2), 16);
+	let goals = vec::new(sizeof(vec2::Vec2), 16);
+	
+	let line = sv::split(sv, '\n');
+	let width = line.length;
+	let y = 0;
+	while line.length > 0 {
+		for let i = 0; i < line.length; i+=1 {
+			let tile: *maze::Tile = vec::push(&tiles);
+			*tile = parse_tile(line.string[i]);
+			if line.string[i] == '@' {
+				let start: *vec2::Vec2 = vec::push(&starts);
+				start.x = i;
+				start.y = y;
+			}
+			if line.string[i] == 'S' {
+				let goal: *vec2::Vec2 = vec::push(&goals);
+				goal.x = i;
+				goal.y = y;
+			}
+		}
+		y += 1;
+		line = sv::split(sv, '\n');
+	}
+	return maze::new(
+		tiles, width, y,
+		starts, goals,
+	);
+}
+
+
+fn parse_tile(c: char): maze::Tile {
+	match c {
+		'#' => return maze::Tile::WALL;
+		'.' | '@' | 'S' => return maze::Tile::FLOOR;
+		_ => {
+			std::printf("Unknown tile %c\n", c);
+			std::abort();
+		}
+	}
+}
+
+pub fn free(input: *Input) {
+	for let i = 0; i < input.mazes.count; i+=1 {
+		maze::free(vec::get(&input.mazes, i));
+	}
+	vec::free(&input.mazes);
+}
+
+pub fn debug(input: Input) {
+	for let i = 0; i < input.mazes.count; i+=1 {
+		maze::print(vec::get(&input.mazes, i));
+		std::putchar('\n');
+	}
+}
+

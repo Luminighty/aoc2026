@@ -1,0 +1,16 @@
+pub struct Vec2 {
+	x: int, y: int,
+}
+
+pub fn new(x: int, y: int): Vec2 {
+	return Vec2 { x, y };
+}
+
+pub fn left(v: Vec2):  Vec2 { return Vec2 { x: v.x - 1, y: v.y }; }
+pub fn right(v: Vec2): Vec2 { return Vec2 { x: v.x + 1, y: v.y }; }
+pub fn up(v: Vec2):    Vec2 { return Vec2 { x: v.x, y: v.y - 1 }; }
+pub fn down(v: Vec2):  Vec2 { return Vec2 { x: v.x, y: v.y + 1 }; }
+
+pub fn eq(lhs: Vec2, rhs: Vec2): bool { return lhs.x == rhs.x && lhs.y == rhs.y; }
+pub fn eq_ptr(lhs: *Vec2, rhs: *Vec2): bool { return lhs.x == rhs.x && lhs.y == rhs.y; }
+pub fn hash(val: *Vec2): int { return val.x + val.y * 1000; }

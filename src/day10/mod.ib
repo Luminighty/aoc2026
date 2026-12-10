@@ -1,0 +1,329 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const set = import "@hashset"
+const vec = import "@vec"
+const pq = import "@prioqueue"
+const input = import "./input.ib"
+const maze = import "./maze.ib"
+const vec2 = import "./vec2.ib"
+
+pub const TITLE = "Day 10: Icy Expanse";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+	let mul: u64 = 1;
+	for let i = 0; i < inp.mazes.count; i+=1 {
+		let maze: *maze::Maze = vec::get(&inp.mazes, i);
+		let sum: u64 = 0;
+		for let j = 0; j < maze.starts.count; j+=1 {
+			let dist = solve_maze(maze, j);
+			std::printf("  %d\n", dist);
+			sum += dist;
+		}
+		std::printf("Maze[%d] Robot step count %d\n", i, sum);
+		mul *= sum;
+	}
+	std::printf("Result: %lu\n", mul);
+
+	input::free(&inp);
+}
+
+struct Node {
+	pos: vec2::Vec2,
+	dist: int,
+}
+fn node_cmp(lhs: *Node, rhs: *Node): int { return lhs.dist - rhs.dist; }
+
+fn try_add(
+	maze : *maze::Maze, node: Node, 
+	visited: *map::HashMap, pq: *pq::PrioQueue, 
+	dx: int, dy: int
+) {
+	let pos = vec2::new(node.pos.x + dx, node.pos.y + dy);
+	if maze::is_wall(maze, pos) { return; }
+	if map::find(visited, &pos) != null { return; }
+	let dist = node.dist + 1;
+	let new_node = Node { pos, dist };
+	map::insert(visited, &pos, &dist);
+	pq::push(pq, &new_node);
+}
+
+fn solve_maze(maze: *maze::Maze, robot_idx: int): int {
+	let robot = *(vec::get(&maze.starts, robot_idx) as *vec2::Vec2);
+	let visited = map::new(
+		sizeof(vec2::Vec2), sizeof(int),
+		vec2::hash, vec2::eq_ptr
+	);
+	let start_node = Node { pos: robot, dist: 0 };
+	let final_node = Node {};
+	run_maze_solver(maze, &visited, start_node, &final_node);
+
+	map::free(&visited);
+	return final_node.dist;
+}
+
+fn run_maze_solver(maze: *maze::Maze, visited: *map::HashMap, start_node: Node, final_node: *Node) {
+	let pq = pq::new(sizeof(Node), node_cmp);
+	pq::push(&pq, &start_node);
+	map::insert(visited, &start_node.pos, &start_node.dist);
+	let final_dist = 0;
+	while pq.count > 0 {
+		let node = *(pq::pop(&pq) as *Node);
+		// std::printf("%d,\t(%d;\t%d)\n", node.dist, node.pos.x, node.pos.y);
+		if maze::is_goal(maze, node.pos) {
+			*final_node = node;
+			break;
+		}
+		try_add(maze, node, visited, &pq,  1,  0);
+		try_add(maze, node, visited, &pq, -1,  0);
+		try_add(maze, node, visited, &pq,  0,  1);
+		try_add(maze, node, visited, &pq,  0, -1);
+	}
+	pq::free(&pq);
+}
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	let mul: u64 = 1;
+	for let i = 0; i < inp.mazes.count; i+=1 {
+		let moves = solve_maze_broadcast(vec::get(&inp.mazes, i));
+		std::printf("Moves: %d\n", moves);
+		mul *= moves;
+	}
+	std::printf("Result: %lu\n", mul);
+
+	input::free(&inp);
+}
+
+enum Dir { U, D, L, R }
+
+struct Broadcast {
+	paths: vec::Vec,
+	robots: vec::Vec,
+	depth: int,
+}
+fn broadcast_free(node: *Broadcast) {
+	for let i = 0; i < node.paths.count; i+=1 {
+		vec::free(vec::get(&node.paths, i));
+	}
+	vec::free(&node.paths);
+	vec::free(&node.robots);
+}
+
+fn broadnode_hash(node: *Broadcast): int {
+	let hash = 0;
+	for let i = 0; i < node.robots.count; i+=1 {
+		let robot: *vec2::Vec2 = vec::get(&node.robots, i);
+		hash = hash * 13 + vec2::hash(robot);
+	}
+	return hash;
+}
+fn broadnode_eq(lhs: *Broadcast, rhs: *Broadcast): bool {
+	for let i = 0; i < lhs.robots.count; i+=1 {
+		if !vec2::eq_ptr(vec::get(&lhs.robots, i), vec::get(&rhs.robots, i)) {
+			return false;
+		}
+	}
+	for let i = 0; i < lhs.robots.count; i+=1 {
+		let lhs_path: *vec::Vec = vec::get(&lhs.paths, i);
+		let rhs_path: *vec::Vec = vec::get(&rhs.paths, i);
+		if lhs_path.count != rhs_path.count {
+			return false;
+		}
+	}
+	return true;
+}
+fn broadcast_is_ok_move(node: *Broadcast, d: Dir): bool {
+	for let i = 0; i < node.paths.count; i+=1 {
+		let path: *vec::Vec = vec::get(&node.paths, i);
+		if path.count == 0 { continue; }
+		let expected: *Dir = vec::last(path);
+		if *expected == d { return true; }
+	}
+	return false;
+}
+fn broadcast_apply(maze: *maze::Maze, node: *Broadcast, d: Dir): Broadcast {
+	let paths = vec::clone(&node.paths);
+	for let i = 0; i < node.paths.count; i+=1 {
+		let new_path: *vec::Vec = vec::get(&paths, i);
+		*new_path = vec::clone(vec::get(&node.paths, i));
+	}
+	let node = Broadcast {
+		paths,
+		robots: vec::clone(&node.robots),
+		depth: node.depth + 1,
+	};
+	for let i = 0; i < node.robots.count; i+=1 {
+		let robot: *vec2::Vec2 = vec::get(&node.robots, i);
+		let new = apply_dir(*robot, d);
+		if !maze::is_wall(maze, new) {
+			*robot = new;
+			let path: *vec::Vec = vec::get(&node.paths, i);
+			let is_wrong_dir = true;
+			if path.count > 0 {
+				let expected_dir: *Dir = vec::last(path);
+				is_wrong_dir = *expected_dir != d;
+			}
+			if is_wrong_dir {
+				let new_d: *Dir = vec::push(path);
+				*new_d = opposite_dir(d);
+			}
+		}
+	}
+	return node;
+}
+
+fn opposite_dir(d: Dir): Dir {
+	match d {
+		Dir::U => return Dir::D;
+		Dir::D => return Dir::U;
+		Dir::L => return Dir::R;
+		Dir::R => return Dir::L;
+	}
+}
+fn apply_dir(vec: vec2::Vec2, d: Dir): vec2::Vec2 {
+	match d {
+		Dir::U => return vec2::new(vec.x, vec.y - 1);
+		Dir::D => return vec2::new(vec.x, vec.y + 1);
+		Dir::L => return vec2::new(vec.x - 1, vec.y);
+		Dir::R => return vec2::new(vec.x + 1, vec.y);
+	}
+}
+
+fn broadnode_cmp(lhs: *Broadcast, rhs: *Broadcast): int { return lhs.depth - rhs.depth; }
+fn broadcast_try_add(
+	maze: *maze::Maze, node: *Broadcast,
+	visited: *set::HashSet, pq: *pq::PrioQueue,
+	d: Dir
+) {
+	if !broadcast_is_ok_move(node, d) { return; }
+	let new_node = broadcast_apply(maze, node, d);
+	if set::find(visited, &new_node) != null { broadcast_free(&new_node); return; }
+	set::find_or_insert(visited, &new_node);
+	pq::push(pq, &new_node);
+}
+
+fn solve_maze_broadcast(maze: *maze::Maze): int {
+	let broadcast = build_broadcast(maze);
+	let visited = set::new(
+		sizeof(Broadcast),
+		broadnode_hash, broadnode_eq
+	);
+	let pq = pq::new(sizeof(Broadcast), broadnode_cmp);
+	pq::push(&pq, &broadcast);
+	set::find_or_insert(&visited, &broadcast);
+	let final_dist = 0;
+	let curr_depth = 0;
+	while pq.count > 0 {
+		let node: Broadcast = *(pq::pop(&pq) as *Broadcast);
+		if curr_depth < node.depth {
+			curr_depth = node.depth;
+			std::printf("Depth: %d\n", curr_depth);
+		}
+		// std::printf("%d,\t(%d;\t%d)\n", node.dist, node.pos.x, node.pos.y);
+		if broadcast_is_goal(&node) {
+			final_dist = node.depth;
+			break;
+		}
+		broadcast_try_add(maze, &node, &visited, &pq, Dir::U);
+		broadcast_try_add(maze, &node, &visited, &pq, Dir::D);
+		broadcast_try_add(maze, &node, &visited, &pq, Dir::L);
+		broadcast_try_add(maze, &node, &visited, &pq, Dir::R);
+	}
+
+	for let iter = set::iter(&visited); set::has_next(&iter); set::next(&iter) {
+		broadcast_free(iter.value);
+	}
+	pq::free(&pq);
+	set::free(&visited);
+	return final_dist;
+}
+
+fn broadcast_is_goal(node: *Broadcast): bool {
+	for let i = 0; i < node.paths.count; i+=1 {
+		let path: *vec::Vec = vec::get(&node.paths, i);
+		if path.count > 0 { return false; }
+	}
+	return true;
+}
+
+fn build_broadcast(maze: *maze::Maze): Broadcast {
+	let broadcast = Broadcast {
+		paths: vec::new(sizeof(vec::Vec), maze.starts.count),
+		robots: vec::new(sizeof(vec2::Vec2), maze.starts.count),
+		depth: 0,
+	};
+	for let i = 0; i < maze.starts.count; i+=1 {
+		let robot = *(vec::get(&maze.starts, i) as *vec2::Vec2);
+		let visited = map::new(
+			sizeof(vec2::Vec2), sizeof(int),
+			vec2::hash, vec2::eq_ptr
+		);
+		let start_node = Node { pos: robot, dist: 0 };
+		let final_node = Node {};
+		run_maze_solver(maze, &visited, start_node, &final_node);
+		let robot: *vec2::Vec2 = vec::push(&broadcast.robots);
+		*robot = start_node.pos;
+		let path: *vec::Vec = vec::push(&broadcast.paths);
+		*path = vec::new(sizeof(Dir), 1024);
+		build_path(path, &visited, final_node);
+		print_path(path); std::printf("\n");
+		map::free(&visited);
+	}
+	return broadcast;
+}
+
+fn print_path(path: *vec::Vec) {
+	for let i = 0; i < path.count; i+=1 {
+		let d: *Dir = vec::get(path, path.count - i - 1);
+		match *d {
+			Dir::U => std::putchar('U');
+			Dir::D => std::putchar('D');
+			Dir::L => std::putchar('L');
+			Dir::R => std::putchar('R');
+		}
+	}
+}
+
+fn build_path(path: *vec::Vec, visited: *map::HashMap, final_node: Node) {
+	// std::printf("build_path(%d, %d;%d)\n", final_node.dist, final_node.pos.x, final_node.pos.y);
+	let node = final_node;
+	while node.dist > 0 {
+		// std::printf("  node %d %d;%d\n", node.dist, node.pos.x, node.pos.y);
+		let pos = vec2::new(node.pos.x + 1, node.pos.y);
+		let dist: *int = map::find(visited, &pos);
+		if dist != null && *dist < node.dist {
+			node.pos.x += 1; node.dist = *dist;
+			let d: *Dir = vec::push(path);
+			*d = Dir::L;
+			continue;
+		}
+		let pos = vec2::new(node.pos.x - 1, node.pos.y);
+		let dist: *int = map::find(visited, &pos);
+		if dist != null && *dist < node.dist {
+			node.pos.x -= 1; node.dist = *dist;
+			let d: *Dir = vec::push(path);
+			*d = Dir::R;
+			continue;
+		}
+		let pos = vec2::new(node.pos.x, node.pos.y + 1);
+		let dist: *int = map::find(visited, &pos);
+		if dist != null && *dist < node.dist {
+			node.pos.y += 1; node.dist = *dist;
+			let d: *Dir = vec::push(path);
+			*d = Dir::U;
+			continue;
+		}
+		let pos = vec2::new(node.pos.x, node.pos.y - 1);
+		let dist: *int = map::find(visited, &pos);
+		if dist != null && *dist < node.dist {
+			node.pos.y -= 1; node.dist = *dist;
+			let d: *Dir = vec::push(path);
+			*d = Dir::D;
+			continue;
+		}
+		std::abort();
+	}
+}
+

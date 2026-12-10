@@ -1,0 +1,119 @@
+const std = import "@stdlib"
+
+pub struct PrioQueue {
+	items: *u8,
+	count: u64,
+	capacity: u64,
+	item_size: u64,
+	item_stride: u64,
+	cmp: fn(*any, *any): int,
+	head: *u8,
+}
+
+
+pub fn new(item_size: u64, cmp: fn(*any, *any): int): PrioQueue {
+	return PrioQueue {
+		items: null,
+		count: 0,
+		capacity: 0,
+		item_size,
+		item_stride: word_align(item_size),
+		cmp, head: null
+	};
+}
+
+fn word_align(size: u64): u64 {
+	return ((size) + sizeof(*any) - 1) / sizeof(*any) * sizeof(*any);
+}
+
+
+pub fn free(queue: *PrioQueue) {
+	std::free(queue.head);
+	queue.count = 0;
+	queue.capacity = 0;
+	queue.head = null;
+	queue.items = null;
+}
+
+pub fn push(queue: *PrioQueue, item: *any) {
+	expand(queue);
+	let last = &queue.items[queue.count * queue.item_stride];
+	std::memcpy(last, item, queue.item_size);
+	heapify_up(queue, queue.count);
+	queue.count += 1;
+}
+
+
+pub fn pop(queue: *PrioQueue): *any {
+	if queue.count == 0 {
+		return null;
+	}
+	queue.count -= 1;
+	swap(queue, 0, queue.count);
+	heapify_down(queue, 0);
+	// NOTE: we swapped the last element with the top, so the max/min is the last one now
+	// 	The expectation is that you then copy/deref the result, preventing any stale pointers for later operations
+	let top = &queue.items[queue.count * queue.item_stride];
+	return top;
+}
+
+
+pub fn peek(queue: *PrioQueue): *any {
+	if queue.count == 0 { return null; }
+	return queue.items;
+}
+
+
+fn expand(queue: *PrioQueue) {
+	if queue.count < queue.capacity { return; }
+	if queue.capacity == 0 { queue.capacity = 256; }
+	else { queue.capacity *= 2; }
+
+	// Store an extra one for when we need to swap elements, this is also wher
+	queue.head = std::realloc(queue.head, (queue.capacity + 1) * queue.item_stride);
+	queue.items = &queue.head[queue.item_stride];
+}
+
+fn swap(queue: *PrioQueue, left_index: u64, right_index: u64) {
+	let left = left_index * queue.item_stride;
+	let right = right_index * queue.item_stride;
+
+	std::memcpy(queue.head, &queue.items[left], queue.item_size);
+	std::memcpy(&queue.items[left], &queue.items[right], queue.item_size);
+	std::memcpy(&queue.items[right], queue.head, queue.item_size);
+}
+
+fn cmp_at(queue: *PrioQueue, lhs: u64, rhs: u64): int {
+	let parent = &queue.items[lhs * queue.item_stride];
+	let current = &queue.items[rhs * queue.item_stride];
+	return queue.cmp(current, parent);
+}
+
+
+fn heapify_up(queue: *PrioQueue, index: u64) {
+	if index == 0 { return; }
+
+	let parent_index = (index - 1) / 2;
+	if cmp_at(queue, index, parent_index) > 0 {
+		swap(queue, index, parent_index);
+		heapify_up(queue, parent_index);
+	}
+}
+
+fn heapify_down(queue: *PrioQueue, index: u64) {
+	let smallest: u64 = index;
+	let left: u64     = 2 * index + 1;
+	let right: u64    = 2 * index + 2;
+
+	if left < queue.count && cmp_at(queue, left, smallest) > 0 {
+		smallest = left;
+	}
+	if right < queue.count && cmp_at(queue, right, smallest) > 0 {
+		smallest = right;
+	}
+
+	if smallest != index {
+		swap(queue, index, smallest);
+		heapify_down(queue, smallest);
+	}
+}
