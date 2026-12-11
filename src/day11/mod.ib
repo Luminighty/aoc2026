@@ -1,0 +1,100 @@
+const std = import "@stdlib"
+const map = import "@hashmap"
+const set = import "@hashset"
+const vec = import "@vec"
+const input = import "./input.ib"
+const instr = import "./instr.ib"
+
+pub const TITLE = "Day 11: Sprawling Warehouse";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+
+	let acc: i64 = run(&inp.instrs, 2026, false);
+
+	std::printf("Acc: %ld\n", acc);
+
+	input::free(&inp);
+}
+
+
+fn run(instrs: *vec::Vec, acc: i64, debug: bool): i64 {
+	for let i = 0; i < instrs.count; i+=1 {
+		acc = instr::apply(vec::get(instrs, i), acc);
+		if debug {
+			instr::print(vec::get(instrs, i)); std::printf(" -> %ld\n", acc);
+		}
+	}
+	return acc;
+}
+
+struct Loc {
+	acc: i64,
+}
+fn loc_hash(loc: *Loc): int { return loc.acc; }
+fn loc_eq(lhs: *Loc, rhs: *Loc): bool { return lhs.acc == rhs.acc; }
+
+pub fn solve_b() {
+	let inp = input::parse_input();
+	let locs = set::new(sizeof(Loc), loc_hash, loc_eq);
+	let loc = Loc { acc: 2026 };
+	set::find_or_insert(&locs, &loc);
+	for let i = 0; i < inp.instrs.count; i+=1 {
+		let idx = inp.instrs.count - i - 1;
+		let instr = vec::get(&inp.instrs, idx);
+		std::printf("Depth: %d (c: %d)\n", idx, locs.count);
+		// std::printf("  ");
+		let next_locs = set::new(sizeof(Loc), loc_hash, loc_eq);
+		for let iter = set::iter(&locs); set::has_next(&iter); set::next(&iter) {
+			let acc: *i64 = iter.value;
+			// std::printf("%d  ", *acc);
+			count_locs(&next_locs, instr, *acc);
+		}
+		// std::printf("\n");
+		// instr::print(instr); std::printf("\n");
+		set::free(&locs);
+		locs = next_locs;
+	}
+
+	for let iter = set::iter(&locs); set::has_next(&iter); set::next(&iter) {
+		let acc: *i64 = iter.value;
+		let res: i64 = run(&inp.instrs, *acc, false);
+		if res != 2026 {
+			// std::printf("%d!\n", *acc);
+			run(&inp.instrs, *acc, true);
+		}
+
+	}
+	// std::printf("\n");
+	std::printf("Count: %d\n", locs.count);
+
+	set::free(&locs);
+	input::free(&inp);
+}
+
+
+fn count_locs(locs: *set::HashSet, instr: *instr::Instr, acc: i64) {
+	let new_acc = reverse_apply(instr, acc);
+	if instr.cond == instr::Cond::None {
+		let loc = Loc { acc: new_acc };
+		set::find_or_insert(locs, &loc);
+	} else {
+		if !instr::check_cond(instr, acc) {
+			let loc = Loc { acc: acc };
+			set::find_or_insert(locs, &loc);
+		}
+		if instr::check_cond(instr, new_acc) {
+			let loc = Loc { acc: new_acc };
+			set::find_or_insert(locs, &loc);
+		}
+	}
+}
+
+fn reverse_apply(instr: *instr::Instr, acc: i64): i64 {
+	match instr.op {
+		instr::Op::Add => return acc - instr.operand;
+		instr::Op::Sub => return instr.operand - acc;
+	}
+}
+

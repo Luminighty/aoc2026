@@ -70,6 +70,18 @@ pub fn drop_right(sv: StringView, right: int): StringView {
 	};
 }
 
+pub fn consume(sv: *StringView, cake: str): bool {
+	let i = 0;
+	while cake[i] != '\0' {
+		if at(*sv, i) != cake[i] {
+			return false;
+		}
+		i += 1;
+	}
+	*sv = drop_left(*sv, i);
+	return true;
+}
+
 // Returns a stringview until the needle, and modifies the passed in sv to point to after the needle
 pub fn split(sv: *StringView, c: char): StringView {
 	let result = *sv;

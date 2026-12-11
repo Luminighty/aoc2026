@@ -1,0 +1,56 @@
+const std = import "@stdlib"
+
+pub enum Op {
+	Add,
+	Sub,
+}
+
+pub enum Cond {
+	None,
+	GT, LT,
+}
+
+pub struct Instr {
+	operand: i64,
+	op: Op,
+	cond: Cond,
+	cond_val: i64,
+}
+
+pub fn new(op: Op, operand: i64): Instr {
+	return Instr { op, operand, cond: Cond::None, cond_val: 0 };
+}
+pub fn cond(instr: Instr, cond: Cond, cond_val: i64): Instr {
+	instr.cond = cond;
+	instr.cond_val = cond_val;
+	return instr;
+}
+
+pub fn print(instr: *Instr) {
+	std::printf("acc = ");
+	match instr.op {
+		Op::Add => std::printf("acc + %ld", instr.operand);
+		Op::Sub => std::printf("%ld - acc", instr.operand);
+	}
+	match instr.cond {
+		Cond::None => {}
+		Cond::GT => std::printf(" if acc > %ld", instr.cond_val);
+		Cond::LT => std::printf(" if acc < %ld", instr.cond_val);
+	}
+}
+
+pub fn apply(instr: *Instr, acc: i64): i64 {
+	if !check_cond(instr, acc) { return acc; }
+	match instr.op {
+		Op::Add => return acc + instr.operand;
+		Op::Sub => return instr.operand - acc;
+	}
+}
+
+pub fn check_cond(instr: *Instr, acc: i64): bool {
+	match instr.cond {
+		Cond::None => return true;
+		Cond::GT => return acc > instr.cond_val;
+		Cond::LT => return acc < instr.cond_val;
+	}
+}

@@ -1,0 +1,71 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const sv = import "@stringview"
+const instr = import "./instr.ib"
+
+const filename = "./inputs/day11.txt";
+// const filename = "./inputs/day11_ex.txt";
+// const filename = "./inputs/day11_ex2.txt";
+
+struct Input {
+	instrs: vec::Vec,
+}
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+	let instrs = vec::new(sizeof(instr::Instr), 2048);
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		let line = sv::split(&sv, '\n');
+		let i: *instr::Instr = vec::push(&instrs);
+		*i = parse_instr(line);
+	}
+
+	fs::free(&file);
+	return Input { instrs };
+}
+
+fn parse_instr(sv: sv::StringView): instr::Instr {
+	std::assert(sv::consume(&sv, "acc = "), "Malformed instr start");
+	let i = instr::Instr {};
+	if sv::consume(&sv, "acc + ") {
+		i = instr::new(instr::Op::Add, parse_num(&sv));
+	} else {
+		i = instr::new(instr::Op::Sub, parse_num(&sv));
+		std::assert(sv::consume(&sv, "- acc"), "Malformed instr sub");
+	}
+	sv::consume(&sv, " ");
+	if !sv::consume(&sv, "if acc ") { return i; }
+	if sv::consume(&sv, "> ") {
+		return instr::cond(i, instr::Cond::GT, parse_num(&sv));
+	}
+	if sv::consume(&sv, "< ") {
+		return instr::cond(i, instr::Cond::LT, parse_num(&sv));
+	}
+	std::printf("Malformed instr cond");
+	std::abort();
+}
+
+pub extern atol(content: str): i64
+fn parse_num(sv: *sv::StringView): i64 {
+	let num_sv = sv::split(sv, ' ');
+	let mul = 1;
+	if sv::consume(&num_sv, "-") { mul = -1; }
+	let num = atol(num_sv.string);
+	return num * mul;
+}
+
+
+pub fn free(input: *Input) {
+	vec::free(&input.instrs);
+}
+
+pub fn debug(input: Input) {
+	for let i = 0; i < input.instrs.count; i+=1 {
+		instr::print(vec::get(&input.instrs, i));
+		std::putchar('\n');
+	}
+}
+
