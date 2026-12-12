@@ -1,4 +1,6 @@
 const std = import "@stdlib"
+const fs = import "@fs"
+
 
 
 let stars = 0;
@@ -12,11 +14,7 @@ pub fn check() {
 		);
 		std::abort();
 	}
-
-	std::printf("==============================\n");
-	std::printf("====                      ====\n");
-	std::printf("====   Merry Christmas!   ====\n");
-	std::printf("====                      ====\n");
-	std::printf("==============================\n");
+	let file = fs::read_file("./src/reward");
+	std::puts(file.content);
+	fs::free(&file);
 }
-
