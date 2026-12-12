@@ -1,0 +1,86 @@
+const std = import "@stdlib"
+const fs = import "@fs"
+const vec = import "@vec"
+const map = import "@hashmap"
+const sv = import "@stringview"
+const room = import "./room.ib"
+
+const filename = "./inputs/day12.txt";
+// const filename = "./inputs/day12_ex.txt";
+
+struct Input {
+	rooms: map::HashMap,
+}
+
+fn hash(c: *char): int { return *c; }
+fn eq(lhs: *char, rhs: *char): bool { return *lhs == *rhs; }
+
+pub fn parse_input(): Input {
+	let file = fs::read_file(filename);
+	std::assert(file.success, "Failed to open file\n");
+	let rooms = map::new(sizeof(char), sizeof(room::Room), hash, eq);
+	let sv = sv::new(file.content, file.length);
+	while sv.length > 0 {
+		let room = parse_room(&sv);
+		map::insert(&rooms, &room.key, &room);
+		sv::consume(&sv, "\n");
+	}
+
+	fs::free(&file);
+	return Input { rooms };
+}
+
+
+fn parse_room(sv: *sv::StringView): room::Room {
+	std::assert(sv::consume(sv, "Room \""), "Malformed room head");
+	let key = sv::chop_left(sv, 1);
+	let key = sv::at(key, 0);
+	std::assert(sv::consume(sv, "\":\n\n"), "Malformed room head2");
+
+	let recursive = vec::new(sizeof(char), 512);
+	let width = 0;
+	// compiler loop flow bug
+	while true {
+		let line = sv::split(sv, '\n');
+		if line.length == 0 { break; }
+		width = line.length;
+		for let i = 0; i < line.length; i+=1 {
+			let c: *char = vec::push(&recursive);
+			*c = sv::at(line, i);
+		}
+	}
+	let height = recursive.count / width;
+	let mundane = vec::new(sizeof(room::Tile), 512);
+	while true {
+		let line = sv::split(sv, '\n');
+		if line.length == 0 { break; }
+		for let i = 0; i < line.length; i+=1 {
+			let t: *room::Tile = vec::push(&mundane);
+			match sv::at(line, i) {
+				'.' => *t = room::Tile::Floor;
+				'#' => *t = room::Tile::Wall;
+				_ => {
+					std::printf("Unknown tile '%c'", sv::at(line, i));
+					std::abort();
+				}
+			}
+		}
+	}
+
+	return room::new(key, recursive, mundane, width, height);
+}
+
+
+pub fn free(input: *Input) {
+	for let i = map::iter(&input.rooms); map::has_next(&i); map::next(&i) {
+		room::free(i.value);
+	}
+	map::free(&input.rooms);
+}
+
+pub fn debug(input: Input) {
+	for let i = map::iter(&input.rooms); map::has_next(&i); map::next(&i) {
+		room::print(i.value);
+	}
+}
+

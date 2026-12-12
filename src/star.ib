@@ -1,0 +1,22 @@
+const std = import "@stdlib"
+
+
+let stars = 0;
+
+pub fn add() { stars += 1; }
+
+pub fn check() {
+	if stars != 24 {
+		std::printf(
+			"You don't have enough stars to deliver the supplies.\n"
+		);
+		std::abort();
+	}
+
+	std::printf("==============================\n");
+	std::printf("====                      ====\n");
+	std::printf("====   Merry Christmas!   ====\n");
+	std::printf("====                      ====\n");
+	std::printf("==============================\n");
+}
+

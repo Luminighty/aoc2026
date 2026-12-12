@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const set = import "@hashset"
 const vec = import "@vec"
@@ -14,6 +15,7 @@ pub fn solve_a() {
 	let acc: i64 = run(&inp.instrs, 2026, false);
 
 	std::printf("Acc: %ld\n", acc);
+	star::add();
 
 	input::free(&inp);
 }
@@ -68,6 +70,7 @@ pub fn solve_b() {
 	}
 	// std::printf("\n");
 	std::printf("Count: %d\n", locs.count);
+	// star::add();
 
 	set::free(&locs);
 	input::free(&inp);

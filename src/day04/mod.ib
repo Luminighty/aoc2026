@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const vec = import "@vec"
 const input = import "./input.ib"
@@ -21,6 +22,7 @@ pub fn solve_a() {
 		// std::printf(": %d\n", c);
 	}
 	std::printf("Total instructions: %d\n", sum);
+	star::add();
 
 	input::free(&inp);
 }
@@ -72,6 +74,7 @@ pub fn solve_b() {
 	// std::printf("\n");
 	let c = find_shortest(&merged);
 	std::printf("Merged total instructions: %d\n", c);
+	star::add();
 
 	barcode::free(&merged);
 	input::free(&inp);

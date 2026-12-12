@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const vec = import "@vec"
 const input = import "./input.ib"
@@ -18,6 +19,7 @@ pub fn solve_a() {
 	sort(&pairs, compare);
 
 	print_result(&pairs);
+	star::add();
 
 	vec::free(&pairs);
 	input::free(&inp);
@@ -31,6 +33,7 @@ pub fn solve_b() {
 	sort(&pairs, compare_rev);
 
 	print_result(&pairs);
+	star::add();
 
 	vec::free(&pairs);
 	input::free(&inp);

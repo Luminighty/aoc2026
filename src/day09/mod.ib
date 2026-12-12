@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const vec = import "@vec"
 const input = import "./input.ib"
@@ -19,6 +20,7 @@ pub fn solve_a() {
 	}}
 	// input::debug(inp);
 	std::printf("Board print time: %lu\n", sum);
+	star::add();
 
 	input::free(&inp);
 }
@@ -110,6 +112,7 @@ pub fn solve_b() {
 	}}
 	input::debug(inp);
 	std::printf("Board print time: %lu\n", sum);
+	// star::add();
 
 	input::free(&inp);
 }

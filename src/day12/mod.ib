@@ -1,0 +1,29 @@
+const std = import "@stdlib"
+const star = import "../star.ib"
+const map = import "@hashmap"
+const vec = import "@vec"
+const input = import "./input.ib"
+const path = import "./path.ib"
+
+pub const TITLE = "Day 12: Unfathomable Workshop";
+
+pub fn solve_a() {
+	let inp = input::parse_input();
+	// input::debug(inp);
+	let finder = path::new(&inp.rooms);
+
+	let weight = path::pathfind(&finder, 'T', 9, path::Dir::Left, path::Dir::Right);
+	weight -= 1; // Not counting start pos
+	std::printf("Distance: %lu\n", weight);
+	star::add();
+
+	path::free(&finder);
+	input::free(&inp);
+}
+
+
+pub fn solve_b() {
+	star::add();
+	star::check();
+}
+

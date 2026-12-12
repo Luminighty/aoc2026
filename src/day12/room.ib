@@ -1,0 +1,77 @@
+const std = import "@stdlib"
+const vec = import "@vec"
+
+pub enum Tile { Wall, Floor, }
+
+pub struct Room {
+	key: char,
+	recursive: vec::Vec,
+	mundane: vec::Vec,
+	width: int, height: int,
+}
+
+
+pub fn new(
+	key: char,
+	recursive: vec::Vec, mundane: vec::Vec, 
+	width: int, height: int
+): Room {
+	return Room {
+		key,
+		recursive, mundane,
+		width, height,
+	};
+}
+
+
+pub fn free(room: *Room) {
+	vec::free(&room.recursive);
+	vec::free(&room.mundane);
+}
+
+
+pub fn recursive(r: *Room, x: int, y: int): char {
+	let idx = index(r, x, y);
+	if idx == -1 { return '\0'; }
+	let c: *char = vec::get(&r.recursive, idx);
+	return *c;
+}
+
+
+pub fn mundane(r: *Room, x: int, y: int): Tile {
+	let idx = index(r, x, y);
+	if idx == -1 { return Tile::Wall; }
+	let t: *Tile = vec::get(&r.mundane, idx);
+	return *t;
+}
+
+
+fn index(r: *Room, x: int, y: int): int {
+	if x < 0 || y < 0 || x >= r.width || y >= r.height {
+		return -1;
+	}
+	return y * r.width + x;
+}
+
+
+pub fn print(room: *Room) {
+	std::printf("Room \"%c\" (%d, %d):\n", room.key, room.width, room.height);
+	for let y = 0; y < room.height; y+=1 {
+		for let x = 0; x < room.width; x+=1 {
+			std::putchar(recursive(room, x, y));
+		}
+		std::putchar('\n');
+	}
+	std::putchar('\n');
+	for let y = 0; y < room.height; y+=1 {
+		for let x = 0; x < room.width; x+=1 {
+			match mundane(room, x, y) {
+				Tile::Wall => std::putchar('#');
+				Tile::Floor => std::putchar('.');
+			}
+		}
+		std::putchar('\n');
+	}
+	std::putchar('\n');
+}
+

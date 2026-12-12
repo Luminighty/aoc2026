@@ -1,0 +1,275 @@
+const std = import "@stdlib"
+const room = import "./room.ib"
+const map = import "@hashmap"
+const pq = import "@prioqueue"
+
+pub enum Dir { Up, Down, Left, Right, }
+const dirstr = ["up", "down", "left", "right"];
+
+fn hash(n: *NodeKey): int { return n.key + n.depth * 100 + n.id * 10000; }
+fn eq(lhs: *NodeKey, rhs: *NodeKey): bool {
+	return lhs.key == rhs.key && lhs.depth == rhs.depth && lhs.id == rhs.id;
+}
+struct NodeKey { key: char, depth: int, id: int }
+
+fn weight_id(from: Dir, to: Dir): int {
+	if from == to { return -1; }
+	// Left - Right
+	if from == Dir::Left  && to == Dir::Right { return 0; }
+	if from == Dir::Right && to == Dir::Left  { return 0; }
+	// Left - Up
+	if from == Dir::Left  && to == Dir::Up { return 1; }
+	if from == Dir::Up && to == Dir::Left  { return 1; }
+	// Left - Down
+	if from == Dir::Left  && to == Dir::Down  { return 2; }
+	if from == Dir::Down  && to == Dir::Left  { return 2; }
+	// Up - Down
+	if from == Dir::Up   && to == Dir::Down { return 3; }
+	if from == Dir::Down && to == Dir::Up   { return 3; }
+	// Up - Right
+	if from == Dir::Up    && to == Dir::Right { return 4; }
+	if from == Dir::Right && to == Dir::Up    { return 4; }
+	// Down - Right
+	if from == Dir::Down  && to == Dir::Right { return 5; }
+	if from == Dir::Right && to == Dir::Down  { return 5; }
+	std::abort();
+}
+
+
+pub struct Pathfinder {
+	rooms: *map::HashMap,
+	cache: map::HashMap,
+}
+
+pub fn new(rooms: *map::HashMap): Pathfinder {
+	return Pathfinder {
+		rooms, cache: map::new(sizeof(NodeKey), sizeof(u64), hash, eq),
+	};
+}
+pub fn free(path: *Pathfinder) {
+	map::free(&path.cache);
+}
+
+fn set_cache(path: *Pathfinder, key: char, depth: int, from: Dir, to: Dir, weight: u64) {
+	let k = NodeKey { key, depth, id: weight_id(from, to) };
+	map::insert(&path.cache, &k, &weight);
+}
+fn cache(path: *Pathfinder, key: char, depth: int, from: Dir, to: Dir): *u64 {
+	let k = NodeKey { key, depth, id: weight_id(from, to) };
+	return map::find(&path.cache, &k);
+}
+
+pub fn pathfind(path: *Pathfinder, key: char, depth: int, from: Dir, to: Dir): u64 {
+	if from == to { return 0; }
+	let cached = cache(path, key, depth, from, to);
+	if cached != null { return *cached; }
+	if depth == 0 {
+		let weight = mundane(path, key, from, to);
+		// std::printf("\t    mundane(%c, %s, %s) = %lu\n", key, dirstr[from as int], dirstr[to as int], weight);
+		set_cache(path, key, depth, from, to, weight);
+		return weight;
+	}
+	let weight = recursive(path, key, depth, from, to);
+	set_cache(path, key, depth, from, to, weight);
+	return weight;
+}
+
+
+struct Vec2 { x: int, y: int, }
+struct Node { p: Vec2, d: u64, }
+pub fn vec2_eq(lhs: *Vec2, rhs: *Vec2): bool { return lhs.x == rhs.x && lhs.y == rhs.y; }
+pub fn vec2_hash(val: *Vec2): int { return val.x + val.y * 1000; }
+fn node_cmp(lhs: *Node, rhs: *Node): int {
+	if lhs.d > rhs.d { return 1; }
+	if lhs.d < rhs.d { return -1; }
+	return 0;
+}
+
+fn mundane(path: *Pathfinder, key: char, from: Dir, to: Dir): u64 {
+	let pq = pq::new(sizeof(Node), node_cmp);
+	let room = map::find(path.rooms, &key);
+	let target_pos = mundane_pos(room, to);
+	let start_node = Node { p: mundane_pos(room, from), d: 1 };
+	let visited = map::new(
+		sizeof(Vec2), sizeof(u64),
+		vec2_hash, vec2_eq
+	);
+	pq::push(&pq, &start_node);
+	let distance: u64 = 0;
+	while pq.count > 0 {
+		let node = *(pq::pop(&pq) as *Node);
+		if vec2_eq(&target_pos, &node.p) {
+			distance = node.d;
+			break;
+		}
+		mundane_try_add(room, node, &visited, &pq,  1,  0);
+		mundane_try_add(room, node, &visited, &pq, -1,  0);
+		mundane_try_add(room, node, &visited, &pq,  0,  1);
+		mundane_try_add(room, node, &visited, &pq,  0, -1);
+	}
+	pq::free(&pq);
+	map::free(&visited);
+	return distance;
+}
+
+fn mundane_pos(room: *room::Room, d: Dir): Vec2 {
+	match d {
+		Dir::Up    => return Vec2 { x: room.width / 2, y: 0               };
+		Dir::Down  => return Vec2 { x: room.width / 2, y: room.height - 1 };
+		Dir::Left  => return Vec2 { x: 0,              y: room.height / 2 };
+		Dir::Right => return Vec2 { x: room.width - 1, y: room.height / 2 };
+	}
+}
+
+fn mundane_try_add(
+	room: *room::Room, node: Node, 
+	visited: *map::HashMap, pq: *pq::PrioQueue, 
+	dx: int, dy: int
+) {
+	let p = Vec2 { x: node.p.x + dx, y: node.p.y + dy };
+	if room::mundane(room, p.x, p.y) == room::Tile::Wall { return; }
+	if map::find(visited, &p) != null { return; }
+	let d = node.d + 1;
+	let new_node = Node { p, d };
+	map::insert(visited, &p, &d);
+	pq::push(pq, &new_node);
+}
+
+///////////////////////////////////////////////////////
+//      Recursive
+///////////////////////////////////////////////////////
+
+// NOTE: For recursive maps, each coord is actually half a room
+// This lets me define which "door" I am at.
+// 0,0 TL corner, 1,0 is the Top door of the top left corner, 
+// 0,1 is the Left door of the top left corner, ect.
+
+struct RecNode { p: Vec2, facing: Dir, d: u64, }
+fn recursive(path: *Pathfinder, key: char, depth: int, from: Dir, to: Dir): u64 {
+	// std::printf("recursive(%c, %d, %s, %s)\n", key, depth, dirstr[from as int], dirstr[to as int]);
+	let room: *room::Room = map::find(path.rooms, &key);
+	let min: u64 = 0;
+	for let i = 0; i < room.width; i+=1 {
+		let start = i * 2 + 1;
+		let from_pos = recursive_start(room, from, start);
+		let weight = recursive_step(path, room, depth, from_pos, to);
+		// std::printf("rec(%c, %d, %s, %s)[%d] = %lu\n", key, depth, dirstr[from as int], dirstr[to as int], i, weight);
+
+		if weight == 0 { continue; }
+		if min == 0 || min > weight { min = weight; }
+	}
+	return min;
+}
+
+fn recursive_step(
+	path: *Pathfinder, room: *room::Room,
+	depth: int, from: RecNode, to: Dir
+): u64 {
+	let pq = pq::new(sizeof(RecNode), node_cmp);
+	let visited = map::new(
+		sizeof(Vec2), sizeof(u64),
+		vec2_hash, vec2_eq
+	);
+	pq::push(&pq, &from);
+	let distance: u64 = 0;
+	while pq.count > 0 {
+		let node = *(pq::pop(&pq) as *RecNode);
+		if is_recursive_target(room, to, node.p) {
+			distance = node.d;
+			break;
+		}
+		// std::printf("\tEval(%d;%d, %lu, %s)\n", node.p.x, node.p.y, node.d, dirstr[node.facing as int]);
+		let args = RecTryAddArgs {
+			path, room, node, depth, visited: &visited, pq: &pq,
+		};
+		match node.facing {
+			Dir::Up => {
+				recursive_try_add(args, -1, -1, Dir::Down, Dir::Left);
+				recursive_try_add(args,  1, -1, Dir::Down, Dir::Right);
+				recursive_try_add(args,  0, -2, Dir::Down, Dir::Up);
+			}
+			Dir::Down => {
+				recursive_try_add(args, -1, 1, Dir::Up, Dir::Left);
+				recursive_try_add(args,  1, 1, Dir::Up, Dir::Right);
+				recursive_try_add(args,  0, 2, Dir::Up, Dir::Down);
+			}
+			Dir::Left => {
+				recursive_try_add(args, -1,  1, Dir::Right, Dir::Down);
+				recursive_try_add(args, -1, -1, Dir::Right, Dir::Up);
+				recursive_try_add(args, -2,  0, Dir::Right, Dir::Left);
+			}
+			Dir::Right => {
+				recursive_try_add(args, 1,  1, Dir::Left, Dir::Down);
+				recursive_try_add(args, 1, -1, Dir::Left, Dir::Up);
+				recursive_try_add(args, 2,  0, Dir::Left, Dir::Right);
+			}
+		}
+	}
+	pq::free(&pq);
+	map::free(&visited);
+	return distance;
+}
+
+fn recursive_start(room: *room::Room, d: Dir, tile: int): RecNode {
+	match d {
+		Dir::Up    => return RecNode {
+			p: Vec2 { x: tile, y: 0 },
+			facing: Dir::Down,  d: 0,
+		};
+		Dir::Down  => return RecNode {
+			p: Vec2 { x: tile, y: room.height * 2 },
+			facing: Dir::Up, d: 0,
+		};
+		Dir::Left  => return RecNode {
+			p: Vec2 { x: 0, y: tile },
+			facing: Dir::Right, d: 0,
+		};
+		Dir::Right => return RecNode {
+			p: Vec2 { x: room.width * 2, y: tile },
+			facing: Dir::Left, d: 0,
+		};
+	}
+}
+fn is_recursive_target(room: *room::Room, d: Dir, p: Vec2): bool {
+	match d {
+		Dir::Up    => return p.y == 0;
+		Dir::Left  => return p.x == 0;
+		Dir::Down  => return p.y == room.height * 2;
+		Dir::Right => return p.x == room.width * 2;
+	}
+}
+
+struct RecTryAddArgs {
+	path: *Pathfinder,
+	room: *room::Room, node: RecNode, depth: int,
+	visited: *map::HashMap, pq: *pq::PrioQueue,
+}
+fn recursive_try_add(
+	args: RecTryAddArgs,
+	dx: int, dy: int, from: Dir, to: Dir,
+) {
+	let path = args.path;
+	let room = args.room;
+	let node = args.node;
+	let depth = args.depth;
+	let visited = args.visited;
+	let pq = args.pq;
+
+	let new_pos = Vec2 { x: node.p.x + dx, y: node.p.y + dy };
+	if map::find(visited, &new_pos) != null { return; }
+
+	let room_x = node.p.x / 2;
+	let room_y = node.p.y / 2;
+	if from == Dir::Right { room_x -= 1; }
+	if from == Dir::Down { room_y -= 1; }
+	let tile_key = room::recursive(room, room_x, room_y);
+	if tile_key == '\0' { return; }
+	
+	let weight = pathfind(path, tile_key, depth - 1, from, to);
+	if weight == 0 { return; }
+	let d = node.d + weight;
+	// std::printf("\t  RecNode(%d;%d, %lu, %s)\n", new_pos.x, new_pos.y, d, dirstr[to as int]);
+	let new_node = RecNode { p: new_pos, d, facing: to };
+	map::insert(visited, &new_pos, &d);
+	pq::push(pq, &new_node);
+}

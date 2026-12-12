@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const vec = import "@vec"
 const input = import "./input.ib"
@@ -12,8 +13,8 @@ pub fn solve_a() {
 	// input::debug(inp);
 
 	let shovel = resolve(&inp.locs, "SHOVEL");
-	instr::print(shovel);
-	std::printf("\n");
+	instr::print(shovel); std::printf("\n");
+	star::add();
 
 	input::free(&inp);
 }
@@ -226,6 +227,7 @@ pub fn solve_b() {
 
 	if rocks != null {
 		std::printf("Rocks are at %d;%d\n", rocks.x, rocks.y);
+		star::add();
 	} else {
 		std::printf("Not found :(\n");
 	}

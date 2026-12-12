@@ -1,4 +1,5 @@
 const std = import "@stdlib"
+const star = import "../star.ib"
 const map = import "@hashmap"
 const set = import "@hashset"
 const vec = import "@vec"
@@ -18,13 +19,14 @@ pub fn solve_a() {
 		let sum: u64 = 0;
 		for let j = 0; j < maze.starts.count; j+=1 {
 			let dist = solve_maze(maze, j);
-			std::printf("  %d\n", dist);
+			// std::printf("  %d\n", dist);
 			sum += dist;
 		}
 		std::printf("Maze[%d] Robot step count %d\n", i, sum);
 		mul *= sum;
 	}
 	std::printf("Result: %lu\n", mul);
+	star::add();
 
 	input::free(&inp);
 }
@@ -67,7 +69,6 @@ fn run_maze_solver(maze: *maze::Maze, visited: *map::HashMap, start_node: Node, 
 	let pq = pq::new(sizeof(Node), node_cmp);
 	pq::push(&pq, &start_node);
 	map::insert(visited, &start_node.pos, &start_node.dist);
-	let final_dist = 0;
 	while pq.count > 0 {
 		let node = *(pq::pop(&pq) as *Node);
 		// std::printf("%d,\t(%d;\t%d)\n", node.dist, node.pos.x, node.pos.y);
@@ -92,6 +93,7 @@ pub fn solve_b() {
 		mul *= moves;
 	}
 	std::printf("Result: %lu\n", mul);
+	// star::add();
 
 	input::free(&inp);
 }
@@ -199,6 +201,7 @@ fn broadcast_try_add(
 ) {
 	if !broadcast_is_ok_move(node, d) { return; }
 	let new_node = broadcast_apply(maze, node, d);
+	// if !any_moved { broadcast_free(&new_node); return; }
 	if set::find(visited, &new_node) != null { broadcast_free(&new_node); return; }
 	set::find_or_insert(visited, &new_node);
 	pq::push(pq, &new_node);
